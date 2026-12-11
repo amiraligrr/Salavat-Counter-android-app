@@ -1,16 +1,29 @@
 # Store screenshots — 9:16
 
-All images are **1080 × 1920** PNG captures (exact 9:16) taken from the running Android app on an Android 36 emulator. They show the current Persian RTL / dark theme with the system status bar kept in a clean demo state (9:41, full battery, no notification clutter).
+All captures are **1080 × 1920 PNG** (exact 9:16) taken from the real app on the Genymotion Android emulator. The interface is Persian RTL. The same six screens were captured in both themes using the same in-app data.
+
+## Light mode — `light/`
 
 | File | Screen |
 |---|---|
-| `01-counter-fa.png` | Main counter, selected Dhikr, target progress, quick actions |
-| `02-tasbih-fa.png` | Digital Tasbih bead visualization |
-| `03-statistics-fa.png` | Today, daily goal, streaks, lifetime totals |
-| `04-history-fa.png` | Session history empty state |
-| `05-library-fa.png` | Persian Dhikr library |
-| `06-statistics-charts-fa.png` | Weekly chart and 30-day activity |
-| `07-settings-fa.png` | Settings, themes, Royal Gold lock, language |
-| `08-premium-fa.png` | Premium comparison and Royal Gold theme benefit |
+| `00-onboarding-welcome-fa.png` | Onboarding welcome (persian default) |
+| `00-onboarding-choices-fa.png` | Onboarding language + theme choices |
+| `01-counter-fa.png` | Main counter |
+| `02-tasbih-fa.png` | Digital Tasbih |
+| `03-statistics-fa.png` | Statistics and daily goal |
+| `04-library-fa.png` | Dhikr library |
+| `05-settings-fa.png` | Settings |
+| `06-premium-fa.png` | Premium page |
 
-These are raw app-environment screenshots. For a store listing, use the exact store-required dimensions/masks and add any store-specific marketing copy outside the image.
+## Dark mode — `dark/`
+
+| File | Screen |
+|---|---|
+| `01-counter-fa.png` | Main counter |
+| `02-tasbih-fa.png` | Digital Tasbih |
+| `03-statistics-fa.png` | Statistics and daily goal |
+| `04-library-fa.png` | Dhikr library |
+| `05-settings-fa.png` | Settings |
+| `06-premium-fa.png` | Premium page |
+
+These are raw app-environment captures. For store submission, use each store's required dimensions/masks and add store-specific marketing copy outside the image.
