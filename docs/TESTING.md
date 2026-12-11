@@ -16,10 +16,10 @@ Latest executed result — **2026-12-11**:
 | `DatabaseCrudTest` | 3 | Passed |
 | `StatisticsSnapshotTest` | 6 | Passed |
 | `DateTimeUtilsTest` | 5 | Passed |
-| `LocalizationTest` | 4 | Passed |
-| `PremiumRepositoryTest` | 11 | Passed |
+| `LocalizationTest` | 5 | Passed |
+| `PremiumRepositoryTest` | 12 | Passed |
 | `AdManagerTest` | 3 | Passed |
-| **Total** | **39** | **39 passed · 0 failures · 0 skipped** |
+| **Total** | **41** | **41 passed · 0 failures · 0 skipped** |
 
 Build verification:
 
@@ -28,7 +28,7 @@ Build verification:
 ./gradlew :app:assembleMyketRelease :app:assembleBazaarRelease
 ```
 
-All four variants built successfully on 2026-12-11 with Android SDK 36 / AGP 8.13 / JDK 17. Debug APKs were device-installed; the two R8 release APKs are signed-off unsigned artifacts until the publisher's private keystore is supplied. A throwaway QA signing key (kept outside the repository) was used once to verify the R8 release installs and launches.
+All variants built successfully on 2026-12-11 with Android SDK 36 / AGP 8.13 / JDK 17. The Myket release was signed with a dedicated release keystore kept outside the repository, verified with apksigner and installed on Genymotion. The Bazaar release also builds and is signed with the same app release key, but its store billing product is not configured yet.
 
 ## What the automated tests actually cover
 
@@ -99,11 +99,12 @@ On the Android 36 emulator (`Medium_Phone`, 1080×1920) the following were exerc
 - Statistics dashboard with today/goal/streak/records, real data from Room, and live update after counts.
 - Settings screen; light theme, dark theme, and app language switching between English and Persian with Activity recreation (no relaunch loop).
 - Persian RTL layouts across counter, statistics, history, settings, dialogs and bottom navigation.
-- Premium screen and Free vs Premium comparison rendering.
+- Premium screen and Free vs Premium comparison rendering; Myket three-month product is configured and price is store-driven.
 - Finish/reset archives a session; history shows the session and date grouping.
 - Persian Jalali date, Persian digits and multi-digit counter rendering (dedicated glyph layout for large numerals).
-- The counter notification permission path, Tapsell banner slot and rewarded theme-preview path are implemented; runtime ad-fill/store/permission QA remains in the checklist below.
+- The counter notification permission path, Tapsell banner slot, rewarded theme-preview and Myket 90-day entitlement/renewal logic are implemented; runtime ad-fill/permission/live-purchase QA remains in the checklist below.
 - Tapsell SDK initialized on the emulator and a live rewarded ad activity opened using the supplied app key/zone IDs. Completion/reward and banner fill were not claimed as passed.
+- Myket SDK, public key and product `permium` are configured; the R8-signed Myket APK installs and launches on Genymotion. A real Myket payment was not executed because the Genymotion image has no Myket store account/app.
 
 These are smoke checks, not a substitute for the release checklist below.
 
@@ -119,7 +120,8 @@ These are smoke checks, not a substitute for the release checklist below.
 - [ ] Notification permission grant/deny on API 33+, counter notification and daily reminder.
 - [ ] WorkManager reminder after reboot and at a selected time (allow OS scheduling tolerance).
 - [ ] JSON backup → clear data → restore round-trip; CSV export opening in a spreadsheet.
-- [ ] Real Myket and Cafe Bazaar billing test purchases (success/cancel/pending/restore).
+- [ ] Real Myket test purchase (success/cancel/restore/repurchase after 90 days) on a device with the Myket store installed.
+- [ ] Cafe Bazaar billing implementation and test purchase.
 - [ ] Tapsell banner load/failure and rewarded completion/failure with the live app key and zone IDs on a physical device.
 - [x] Release R8 build compiles and launches on the emulator.
 - [ ] Release R8 build on a physical device.

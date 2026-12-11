@@ -62,24 +62,23 @@ interface PremiumBillingProvider {
 }
 ```
 
-### Myket adapter
+### Myket adapter — implemented
 
-Implement `MyketBillingProvider` using the official Myket in-app billing SDK:
+Myket's legacy IAB SDK (`com.github.myketstore:myket-billing-client:1.19`) is integrated in the `myket` source set only. The flavor config supplies the public RSA key and product ID `permium` (the exact ID registered in the seller panel).
 
-1. Initialise the SDK with the store configuration.
-2. Connect and request the product details; return the **store-provided formatted price**.
-3. Launch the purchase for `BuildConfig.PREMIUM_PRODUCT_ID`.
-4. Map the store's result explicitly to the shared `PurchaseOutcome` variants:
-   - successful purchase → `Success(PurchaseRecord)`,
-   - user cancellation → `Cancelled`,
-   - pending transaction → `Pending`,
-   - owned item → `AlreadyOwned` or a verifiable `Success`,
-   - other errors → `Failed(BillingFailure.X)`.
-5. Implement `verifyPurchase` according to Myket's documented verification. If server verification is required, call your backend here; do not embed a private secret in the APK.
-6. Implement acknowledgement only if the store requires it.
-7. Select it automatically through `BillingProviderFactory` when `BuildConfig.STORE == "myket"`.
+The product is a **one-time three-month product**, because Myket subscriptions are not used here:
 
-Keep all Myket imports inside `MyketBillingProvider`/`data/billing`. Never mix them with Poolakey.
+1. `connect()` starts `IabHelper`, queries inventory and caches the store-provided `SkuDetails.price` — no price is hardcoded.
+2. A successful purchase is verified with Myket's public RSA key before Premium is saved.
+3. Entitlement expires exactly 90 days after the store purchase time; every entitlement read treats it as inactive once `expiresAt` has passed.
+4. While the 90 days are active the purchase stays owned, so a reinstall can restore the remaining days.
+5. After expiry, the provider consumes the old transaction before the next purchase so Myket allows buying another three-month period.
+6. Cancelled, pending, already-owned, failed, verification-failed and restore paths map to the shared outcomes. Restore inside the period returns the remaining entitlement; after expiry it returns no purchase.
+7. No server-side secret is in the APK. The RSA value is the store's public verification key.
+
+The public key/product ID live in `gradle.properties`; the release signing key does **not**.
+
+Live purchase/settlement testing remains a store-account task; the Genymotion image has no Myket app.
 
 ### Cafe Bazaar adapter
 
@@ -124,7 +123,8 @@ The public app key/zone IDs live in `gradle.properties` as ad identifiers (they 
 
 - [ ] Register the package in Myket and Cafe Bazaar.
 - [ ] Register the one-time Premium product in each store and record its actual product ID.
-- [ ] Implement and test Myket billing with a store test account.
+- [x] Implement Myket billing with the supplied app key/product and build the signed release.
+- [ ] Execute live Myket purchases (success/cancel/restore/expired repurchase) with a store test account.
 - [ ] Implement and test Poolakey billing with a Bazaar test account.
 - [ ] Verify valid, cancelled, failed, pending, already-owned and restored purchases on a real device.
 - [ ] Confirm Premium hides ads and unlocks the intended extra features immediately.

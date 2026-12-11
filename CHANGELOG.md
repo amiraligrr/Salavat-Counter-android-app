@@ -20,16 +20,17 @@ All notable changes to Salavat Counter are recorded here.
 - Glance home-screen widget with real one-tap increment and synchronized data.
 - Manual JSON backup/restore and CSV session export through Android's document picker.
 - Premium screen with real store-provided price when configured, entitlement verification, pending/cancel/failure states and restore.
-- Isolated `MyketBillingProvider` and `BazaarBillingProvider` boundaries that never fake a purchase, plus real Tapsell banner/rewarded integration.
+- Myket IAB integration with the registered `permium` product, public-key verification, 90-day local access and expired-purchase consumption for repurchase. Bazaar remains an explicit boundary.
 - Premium `Royal Gold` theme, gated behind verified entitlement. Ad-free promise and Purchase UI remain honest while billing is unconfigured.
 - Tapsell SDK integration with standard banner placement on Statistics and optional rewarded video for a temporary 24-hour Royal Gold theme preview. Ads are never shown to Premium users or on the main counting surface.
-- Myket and Cafe Bazaar product flavors.
-- 39 unit/Robolectric tests covering counter, database, statistics, Jalali dates, localization, entitlement and ad suppression.
+- Myket and Cafe Bazaar product flavors; signed Myket APK output produced with a dedicated external release key.
+- Persian-first default language with onboarding language/theme selection.
+- 41 unit/Robolectric tests covering counter, database, statistics, Jalali dates, localization, entitlement, expiry and ad suppression.
 - Privacy policy draft, store integration guide, architecture notes and QA checklist.
 
 ### Known integration items
 
-- Store SDK adapters await official myket/Poolakey registration and credentials.
-- Store SDK adapters still await official Myket/Poolakey registration and credentials.
+- Cafe Bazaar/Poolakey adapter still awaits registration and credentials.
+- A live Myket payment test still requires a device with the Myket store and seller test setup.
 - Release signing key is not included (by design).
 - Additional premium counter styles and premium-only motion are intentionally not claimed until implemented; the current premium claim is limited to ad removal, the Royal Gold theme, future access and support. The free build uses Tapsell banner/rewarded placements with live public IDs.

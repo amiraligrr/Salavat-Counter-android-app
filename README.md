@@ -52,7 +52,7 @@ Both light/dark and Persian/English layouts are part of the product. Captured on
 |---|---|
 | ![Premium](docs/screenshots/premium-light-fa.webp) | ![Onboarding](docs/screenshots/onboarding-light-en.webp) |
 
-Raw **1080×1920 (9:16)** store-ready screenshots are also kept in [`screenshots/9x16`](screenshots/9x16).
+Raw **1080×1920 (9:16)** store-ready screenshots are kept in [`screenshots/9x16/light`](screenshots/9x16/light) and [`screenshots/9x16/dark`](screenshots/9x16/dark).
 
 ## Technology
 
@@ -143,15 +143,17 @@ The app compiles and runs with billing disabled. Purchase UI remains honest: no 
 When store credentials are available, provide them through Gradle properties (not source control):
 
 ```properties
-# ~/.gradle/gradle.properties
-SALAVAT_PREMIUM_PRODUCT_ID=...
-SALAVAT_BILLING_PUBLIC_KEY=...
+# Public store/ad identifiers are already provided for the Myket build.
+SALAVAT_MYKET_PRODUCT_ID=permium
+SALAVAT_MYKET_PUBLIC_KEY=...
+SALAVAT_BAZAAR_PRODUCT_ID=
+SALAVAT_BAZAAR_PUBLIC_KEY=
 TAPSELL_APP_KEY=...
 TAPSELL_BANNER_ZONE_ID=...
 TAPSELL_REWARDED_ZONE_ID=...
 ```
 
-The values become `BuildConfig` fields per flavor. `STORE` is set to `myket` or `bazaar` by the product flavor. Tapsell is integrated with public app/zone IDs; store billing SDK adapters remain placeholders until official Myket/Poolakey credentials and registered product IDs are supplied. See [`docs/STORE_INTEGRATION.md`](docs/STORE_INTEGRATION.md) for the integration contract and security requirements.
+The values become `BuildConfig` fields per flavor. `STORE` is set to `myket` or `bazaar` by the product flavor. Myket in-app billing is integrated for the three-month product `permium`; the price is always read from Myket. Bazaar remains an explicit integration boundary until its product key is supplied. See [`docs/STORE_INTEGRATION.md`](docs/STORE_INTEGRATION.md).
 
 ## Testing
 
@@ -159,6 +161,8 @@ The values become `BuildConfig` fields per flavor. `STORE` is set to `myket` or 
 ./gradlew :app:testMyketDebugUnitTest
 ./gradlew :app:assembleMyketDebug :app:assembleBazaarDebug
 ```
+
+Latest executed result: **41 tests, 0 failures, 0 skipped**. Both debug variants and the signed Myket release have been built.
 
 Coverage includes counter semantics, undo/reset/target crosses, rapid concurrent increments, Room CRUD, file persistence, database reopen, goal persistence, daily/weekly/streak calculations, Jalali conversion, Persian/Arabic digit parsing, localization/RTL resources, premium purchase outcomes, verification-before-entitlement and ad suppression for Premium.
 
@@ -187,11 +191,12 @@ Tagline in the About screen:
 | Offline counting, library, stats, history, goals, themes, languages | Implemented and exercised |
 | Glance widget + increment action | Implemented |
 | Local notifications + WorkManager reminder scheduling | Implemented |
-| Premium entitlement → verified purchases only | Implemented at repository layer; store SDK adapters not attached |
-| Myket billing | Provider boundary ready; awaiting official SDK/product registration |
+| Premium entitlement → verified purchases only | Implemented at repository layer; Myket purchase verification, 90-day expiry and restore/repurchase logic are attached |
+| Myket billing | Implemented with the supplied app key/product; 90-day access + repurchase after expiry; live purchase still needs a real Myket device test |
 | Cafe Bazaar (Poolakey) billing | Provider boundary ready; awaiting official SDK/product registration |
 | Tapsell banner/rewarded | SDK integrated with the supplied app key and zone IDs; standard banner on Statistics; optional rewarded Royal Gold preview. A live rewarded ad was opened in emulator QA; banner fill/completion still need physical-device QA. |
-| Signed release artifacts | Requires the publisher's private signing key |
+| Signed Myket release | Built and signed locally with a dedicated release key; key is outside the repository |
+| Bazaar release APK | Builds and signs with the app release key; Bazaar billing product/SDK is still pending |
 
 This repository does **not** fabricate a successful purchase, a price, an advertisement or store credentials. Those integrations are deliberately isolated so they can be completed without touching the app's data or UI layers.
 
