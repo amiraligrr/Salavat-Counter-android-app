@@ -1,5 +1,6 @@
 package ir.amiraligrr.salavatcounter.domain.billing
 
+import android.app.Activity
 import ir.amiraligrr.salavatcounter.core.PremiumEntitlement
 import kotlinx.coroutines.flow.Flow
 
@@ -26,7 +27,12 @@ data class PurchaseRecord(
     val purchaseTime: Long = 0L,
     val acknowledged: Boolean = false,
     val pending: Boolean = false,
+    val originalJson: String? = null,
+    val signature: String? = null,
 )
+
+/** One local access period for the store's non-subscription, three-month product. */
+const val PREMIUM_DURATION_MS: Long = 90L * 24L * 60L * 60L * 1000L
 
 enum class BillingFailure {
     NETWORK,
@@ -61,7 +67,7 @@ interface PremiumBillingProvider {
 
     suspend fun connect(): Boolean
     suspend fun getProductDetails(): BillingProduct?
-    suspend fun purchasePremium(): PurchaseOutcome
+    suspend fun purchasePremium(activity: Activity): PurchaseOutcome
     suspend fun queryPurchases(): List<PurchaseRecord>
     suspend fun restorePurchases(): PurchaseOutcome
     suspend fun acknowledgePurchaseIfRequired(purchase: PurchaseRecord)

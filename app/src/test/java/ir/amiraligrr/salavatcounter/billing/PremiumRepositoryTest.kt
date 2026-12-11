@@ -1,5 +1,7 @@
 package ir.amiraligrr.salavatcounter.billing
 
+import android.app.Activity
+import android.app.Application
 import ir.amiraligrr.salavatcounter.core.PremiumEntitlement
 import ir.amiraligrr.salavatcounter.data.ads.AdManager
 import ir.amiraligrr.salavatcounter.data.ads.BannerAdProvider
@@ -23,6 +25,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 private val samplePurchase = PurchaseRecord(
     productId = "premium",
@@ -64,7 +70,7 @@ private class FakeBillingProvider(
     override suspend fun getProductDetails(): BillingProduct =
         BillingProduct("premium", "Premium", "120,000 IRT")
 
-    override suspend fun purchasePremium(): PurchaseOutcome {
+    override suspend fun purchasePremium(activity: Activity): PurchaseOutcome {
         purchaseCount += 1
         return purchaseOutcome
     }
@@ -85,14 +91,26 @@ private class FakeBillingProvider(
     }
 }
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = Application::class)
 class PremiumRepositoryTest {
+    private val activity: Activity = Robolectric.buildActivity(Activity::class.java).get()
+
+    private fun activeEntitlement(): PremiumEntitlement = PremiumEntitlement(
+        isActive = true,
+        store = "bazaar",
+        verifiedAt = 10,
+        purchaseToken = "token-1",
+        expiresAt = System.currentTimeMillis() + 30L * 24 * 60 * 60 * 1000,
+    )
+
     @Test
     fun `verified purchase activates premium and persists the store`() = runBlocking {
         val provider = FakeBillingProvider()
         val store = FakeEntitlementStore()
         val repository = PremiumRepository(provider, store)
 
-        val result = repository.purchase()
+        val result = repository.purchase(activity)
 
         assertEquals(PremiumActionResult.Activated, result)
         assertTrue(store.state.value.isActive)
@@ -101,6 +119,7 @@ class PremiumRepositoryTest {
         assertEquals(1, provider.verifyCount)
         assertEquals(1, provider.acknowledgeCount)
         assertTrue(store.state.value.verifiedAt > 0)
+        assertTrue(store.state.value.expiresAt > System.currentTimeMillis())
     }
 
     @Test
@@ -109,7 +128,7 @@ class PremiumRepositoryTest {
         val store = FakeEntitlementStore()
         val repository = PremiumRepository(provider, store)
 
-        assertEquals(PremiumActionResult.Cancelled, repository.purchase())
+        assertEquals(PremiumActionResult.Cancelled, repository.purchase(activity))
         assertFalse(store.state.value.isActive)
         assertEquals(0, provider.verifyCount)
     }
@@ -120,7 +139,7 @@ class PremiumRepositoryTest {
         val store = FakeEntitlementStore()
         val repository = PremiumRepository(provider, store)
 
-        assertEquals(PremiumActionResult.Pending, repository.purchase())
+        assertEquals(PremiumActionResult.Pending, repository.purchase(activity))
         assertFalse(store.state.value.isActive)
     }
 
@@ -132,7 +151,7 @@ class PremiumRepositoryTest {
         val store = FakeEntitlementStore()
         val repository = PremiumRepository(provider, store)
 
-        assertEquals(PremiumActionResult.VerificationFailed, repository.purchase())
+        assertEquals(PremiumActionResult.VerificationFailed, repository.purchase(activity))
         assertFalse(store.state.value.isActive)
         assertEquals(0, provider.acknowledgeCount)
     }
@@ -143,7 +162,7 @@ class PremiumRepositoryTest {
         val store = FakeEntitlementStore()
         val repository = PremiumRepository(provider, store)
 
-        val result = repository.purchase()
+        val result = repository.purchase(activity)
         assertEquals(
             PremiumActionResult.Failed(BillingFailure.ACKNOWLEDGEMENT_FAILED),
             result,
@@ -181,9 +200,7 @@ class PremiumRepositoryTest {
             restoreOutcome = PurchaseOutcome.NoPurchase,
             purchaseRecords = emptyList(),
         )
-        val store = FakeEntitlementStore(
-            PremiumEntitlement(isActive = true, store = "bazaar", verifiedAt = 10, purchaseToken = "token-1"),
-        )
+        val store = FakeEntitlementStore(activeEntitlement())
         val repository = PremiumRepository(provider, store)
 
         assertEquals(PremiumActionResult.AlreadyActive, repository.restore())
@@ -196,7 +213,7 @@ class PremiumRepositoryTest {
         val store = FakeEntitlementStore()
         val repository = PremiumRepository(provider, store)
 
-        assertEquals(PremiumActionResult.NotConfigured, repository.purchase())
+        assertEquals(PremiumActionResult.NotConfigured, repository.purchase(activity))
         assertFalse(store.state.value.isActive)
         assertEquals(0, provider.purchaseCount)
         assertEquals(0, provider.verifyCount)
@@ -208,7 +225,7 @@ class PremiumRepositoryTest {
         val store = FakeEntitlementStore()
         val repository = PremiumRepository(provider, store)
 
-        assertEquals(PremiumActionResult.Activated, repository.purchase())
+        assertEquals(PremiumActionResult.Activated, repository.purchase(activity))
         assertTrue(store.state.value.isActive)
     }
 
@@ -220,8 +237,22 @@ class PremiumRepositoryTest {
         val store = FakeEntitlementStore()
         val repository = PremiumRepository(provider, store)
 
-        assertEquals(PremiumActionResult.Failed(BillingFailure.NETWORK), repository.purchase())
+        assertEquals(PremiumActionResult.Failed(BillingFailure.NETWORK), repository.purchase(activity))
         assertFalse(store.state.value.isActive)
+    }
+
+    @Test
+    fun `an expired local entitlement is never treated as active`() = runBlocking {
+        val provider = FakeBillingProvider(
+            restoreOutcome = PurchaseOutcome.NoPurchase,
+            purchaseRecords = emptyList(),
+        )
+        val expired = activeEntitlement().copy(expiresAt = System.currentTimeMillis() - 1)
+        val store = FakeEntitlementStore(expired)
+        val repository = PremiumRepository(provider, store)
+
+        assertEquals(PremiumActionResult.NoPurchase, repository.restore())
+        assertFalse(expired.isActiveAt(System.currentTimeMillis()))
     }
 }
 

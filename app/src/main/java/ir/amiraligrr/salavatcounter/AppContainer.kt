@@ -32,7 +32,7 @@ class AppContainer(context: Context) {
     val goalRepository = GoalRepository(database)
     val backupRepository = BackupRepository(database, preferences)
     val premiumRepository = PremiumRepository(
-        billingProvider = BillingProviderFactory.create(),
+        billingProvider = BillingProviderFactory.create(appContext),
         entitlementStore = preferences,
     )
 

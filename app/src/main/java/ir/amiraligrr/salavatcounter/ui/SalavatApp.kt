@@ -107,7 +107,7 @@ fun SalavatApp(container: AppContainer) {
             now = System.currentTimeMillis()
         }
     }
-    val royalActive = current.premium.isActive || current.royalPreviewUntil > now
+    val royalActive = current.premium.isActiveAt(now) || current.royalPreviewUntil > now
 
     SalavatTheme(
         themeMode = current.themeMode,
@@ -158,9 +158,15 @@ fun SalavatApp(container: AppContainer) {
             ) {
                 composable(Routes.ONBOARDING) {
                     OnboardingScreen(
-                        onFinished = {
+                        initialLanguage = if (current.language == ir.amiraligrr.salavatcounter.core.LanguageOption.ENGLISH) {
+                            ir.amiraligrr.salavatcounter.core.LanguageOption.ENGLISH
+                        } else {
+                            ir.amiraligrr.salavatcounter.core.LanguageOption.PERSIAN
+                        },
+                        initialTheme = current.themeMode,
+                        onFinished = { language, theme ->
                             scope.launch {
-                                container.preferences.setOnboardingCompleted()
+                                container.preferences.completeOnboarding(language, theme)
                                 navController.navigate(Routes.COUNTER) {
                                     popUpTo(Routes.ONBOARDING) { inclusive = true }
                                 }

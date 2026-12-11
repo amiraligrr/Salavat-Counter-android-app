@@ -274,7 +274,7 @@
     <!-- Premium -->
     <string name="premium_title">نسخهٔ ویژه</string>
     <string name="premium_headline">تجربهٔ کامل صلوات‌شمار را فعال کن</string>
-    <string name="premium_subtitle">یک خرید، بدون اشتراک. برای همیشه مالِ شما.</string>
+    <string name="premium_subtitle">سه ماه دسترسی کامل؛ پس از پایان می‌توانی دوباره تمدید کنی.</string>
     <string name="premium_plan_free">رایگان</string>
     <string name="premium_plan_premium">ویژه</string>
     <string name="premium_free_counter">شمارندهٔ کامل و همهٔ اذکار</string>
@@ -303,7 +303,8 @@
     <string name="premium_restore_none">خرید قبلی پیدا نشد</string>
     <string name="premium_restore_success">خرید بازیابی شد</string>
     <string name="premium_active_title">نسخهٔ ویژه فعال است</string>
-    <string name="premium_active_body">از حمایت شما از صلوات‌شمار سپاسگزاریم. تبلیغات پنهان است و همهٔ امکانات ویژه باز شده‌اند.</string>
+    <string name="premium_active_body">از حمایت شما از صلوات‌شمار سپاسگزاریم. تبلیغات پنهان است و همهٔ امکانات ویژه برای دورهٔ سه‌ماههٔ شما فعال شده‌اند.</string>
+    <string name="premium_active_until">فعال تا %1$s</string>
     <string name="premium_store_myket">مایکت</string>
     <string name="premium_store_bazaar">کافه‌بازار</string>
     <string name="premium_secure_note">خریدها توسط فروشگاه تأیید می‌شوند. هیچ اطلاعات پرداختی به این برنامه نمی‌رسد.</string>

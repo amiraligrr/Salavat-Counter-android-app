@@ -6,6 +6,8 @@ import android.view.View
 import android.text.TextUtils
 import androidx.test.core.app.ApplicationProvider
 import ir.amiraligrr.salavatcounter.R
+import ir.amiraligrr.salavatcounter.core.AppSettings
+import ir.amiraligrr.salavatcounter.core.LanguageOption
 import ir.amiraligrr.salavatcounter.core.formatShortDate
 import ir.amiraligrr.salavatcounter.core.localizedNumber
 import java.time.LocalDate
@@ -36,6 +38,11 @@ class LocalizationTest {
         assertEquals("تنظیمات", fa.getString(R.string.nav_settings))
         assertEquals("Salavat Counter", en.getString(R.string.app_name))
         assertEquals("صلوات‌شمار", fa.getString(R.string.app_name))
+    }
+
+    @Test
+    fun `fresh installs default to persian`() {
+        assertEquals(LanguageOption.PERSIAN, AppSettings().language)
     }
 
     @Test

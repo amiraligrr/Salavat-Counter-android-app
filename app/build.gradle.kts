@@ -17,8 +17,12 @@ val keystoreProperties = Properties().apply {
     }
 }
 
-val premiumProductId = providers.gradleProperty("SALAVAT_PREMIUM_PRODUCT_ID").orElse("").get()
-val billingPublicKey = providers.gradleProperty("SALAVAT_BILLING_PUBLIC_KEY").orElse("").get()
+val genericProductId = providers.gradleProperty("SALAVAT_PREMIUM_PRODUCT_ID").orElse("")
+val genericPublicKey = providers.gradleProperty("SALAVAT_BILLING_PUBLIC_KEY").orElse("")
+val myketProductId = providers.gradleProperty("SALAVAT_MYKET_PRODUCT_ID").orElse(genericProductId).get()
+val myketPublicKey = providers.gradleProperty("SALAVAT_MYKET_PUBLIC_KEY").orElse(genericPublicKey).get()
+val bazaarProductId = providers.gradleProperty("SALAVAT_BAZAAR_PRODUCT_ID").orElse(genericProductId).get()
+val bazaarPublicKey = providers.gradleProperty("SALAVAT_BAZAAR_PUBLIC_KEY").orElse(genericPublicKey).get()
 val tapsellAppKey = providers.gradleProperty("TAPSELL_APP_KEY").orElse("").get()
 val tapsellBannerId = providers.gradleProperty("TAPSELL_BANNER_ZONE_ID").orElse("").get()
 val tapsellRewardedId = providers.gradleProperty("TAPSELL_REWARDED_ZONE_ID").orElse("").get()
@@ -38,8 +42,6 @@ android {
         vectorDrawables.useSupportLibrary = true
         resourceConfigurations += listOf("en", "fa")
 
-        buildConfigField("String", "PREMIUM_PRODUCT_ID", quoted(premiumProductId))
-        buildConfigField("String", "BILLING_PUBLIC_KEY", quoted(billingPublicKey))
         buildConfigField("String", "TAPSELL_APP_KEY", quoted(tapsellAppKey))
         buildConfigField("String", "TAPSELL_BANNER_ZONE_ID", quoted(tapsellBannerId))
         buildConfigField("String", "TAPSELL_REWARDED_ZONE_ID", quoted(tapsellRewardedId))
@@ -51,11 +53,18 @@ android {
         create("myket") {
             dimension = "store"
             buildConfigField("String", "STORE", quoted("myket"))
+            buildConfigField("String", "PREMIUM_PRODUCT_ID", quoted(myketProductId))
+            buildConfigField("String", "BILLING_PUBLIC_KEY", quoted(myketPublicKey))
+            manifestPlaceholders["marketApplicationId"] = "ir.mservices.market"
+            manifestPlaceholders["marketBindAddress"] = "ir.mservices.market.InAppBillingService.BIND"
+            manifestPlaceholders["marketPermission"] = "ir.mservices.market.BILLING"
             versionNameSuffix = ""
         }
         create("bazaar") {
             dimension = "store"
             buildConfigField("String", "STORE", quoted("bazaar"))
+            buildConfigField("String", "PREMIUM_PRODUCT_ID", quoted(bazaarProductId))
+            buildConfigField("String", "BILLING_PUBLIC_KEY", quoted(bazaarPublicKey))
             versionNameSuffix = ""
         }
     }
@@ -67,6 +76,9 @@ android {
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
@@ -159,6 +171,7 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
     implementation(libs.tapsell.sdk)
+    "myketImplementation"(libs.myket.billing.client)
     implementation(libs.kotlinx.coroutines.android)
 
     debugImplementation(libs.androidx.compose.ui.tooling)

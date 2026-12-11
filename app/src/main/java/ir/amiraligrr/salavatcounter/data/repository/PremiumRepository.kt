@@ -1,6 +1,8 @@
 package ir.amiraligrr.salavatcounter.data.repository
 
+import android.app.Activity
 import ir.amiraligrr.salavatcounter.core.PremiumEntitlement
+import ir.amiraligrr.salavatcounter.domain.billing.PREMIUM_DURATION_MS
 import ir.amiraligrr.salavatcounter.domain.billing.EntitlementStore
 import ir.amiraligrr.salavatcounter.domain.billing.PremiumActionResult
 import ir.amiraligrr.salavatcounter.domain.billing.PremiumBillingProvider
@@ -20,7 +22,7 @@ class PremiumRepository(
     private val entitlementStore: EntitlementStore,
 ) {
     val entitlement: Flow<PremiumEntitlement> = entitlementStore.entitlement
-    val isPremium: Flow<Boolean> = entitlement.map { it.isActive }
+    val isPremium: Flow<Boolean> = entitlement.map { it.isActiveAt(System.currentTimeMillis()) }
 
     val store = billingProvider.store
     val isBillingConfigured: Boolean get() = billingProvider.isConfigured
@@ -36,9 +38,9 @@ class PremiumRepository(
         PremiumProductState.Available(product)
     }
 
-    suspend fun purchase(): PremiumActionResult {
+    suspend fun purchase(activity: Activity): PremiumActionResult {
         if (!billingProvider.isConfigured) return PremiumActionResult.NotConfigured
-        return when (val outcome = billingProvider.purchasePremium()) {
+        return when (val outcome = billingProvider.purchasePremium(activity)) {
             is PurchaseOutcome.Success -> activateVerified(outcome.purchase)
             PurchaseOutcome.Cancelled -> PremiumActionResult.Cancelled
             PurchaseOutcome.Pending -> PremiumActionResult.Pending
@@ -55,7 +57,7 @@ class PremiumRepository(
             is PurchaseOutcome.Success -> activateVerified(outcome.purchase)
             PurchaseOutcome.AlreadyOwned -> verifyExistingPurchases()
             PurchaseOutcome.NoPurchase -> {
-                if (entitlementStore.entitlement.firstOrNull()?.isActive == true) {
+                if (entitlementStore.entitlement.firstOrNull()?.isActiveAt(System.currentTimeMillis()) == true) {
                     PremiumActionResult.AlreadyActive
                 } else {
                     PremiumActionResult.NoPurchase
@@ -78,6 +80,12 @@ class PremiumRepository(
         val verification = billingProvider.verifyPurchase(purchase)
         if (verification.pending) return PremiumActionResult.Pending
         if (!verification.valid) return PremiumActionResult.VerificationFailed
+        val now = System.currentTimeMillis()
+        val startedAt = purchase.purchaseTime
+            .takeIf { it in 1..now }
+            ?: now
+        val expiresAt = startedAt + PREMIUM_DURATION_MS
+        if (expiresAt <= now) return PremiumActionResult.NoPurchase
         try {
             billingProvider.acknowledgePurchaseIfRequired(purchase)
         } catch (_: Exception) {
@@ -89,8 +97,9 @@ class PremiumRepository(
             PremiumEntitlement(
                 isActive = true,
                 store = billingProvider.store.key,
-                verifiedAt = System.currentTimeMillis(),
+                verifiedAt = now,
                 purchaseToken = purchase.purchaseToken,
+                expiresAt = expiresAt,
             ),
         )
         return PremiumActionResult.Activated
@@ -99,7 +108,7 @@ class PremiumRepository(
     private suspend fun verifyExistingPurchases(): PremiumActionResult {
         val purchases = billingProvider.queryPurchases()
         if (purchases.isEmpty()) {
-            return if (entitlementStore.entitlement.firstOrNull()?.isActive == true) {
+            return if (entitlementStore.entitlement.firstOrNull()?.isActiveAt(System.currentTimeMillis()) == true) {
                 PremiumActionResult.AlreadyActive
             } else {
                 PremiumActionResult.NoPurchase

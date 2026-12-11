@@ -274,7 +274,7 @@
     <!-- Premium -->
     <string name="premium_title">Premium</string>
     <string name="premium_headline">Unlock the complete Salavat Counter experience</string>
-    <string name="premium_subtitle">One purchase. No subscription. Yours for good.</string>
+    <string name="premium_subtitle">Three months of full access. Renew whenever it ends.</string>
     <string name="premium_plan_free">Free</string>
     <string name="premium_plan_premium">Premium</string>
     <string name="premium_free_counter">Complete counter &amp; all dhikr</string>
@@ -303,7 +303,8 @@
     <string name="premium_restore_none">No previous purchase was found</string>
     <string name="premium_restore_success">Purchase restored</string>
     <string name="premium_active_title">Premium is active</string>
-    <string name="premium_active_body">Thank you for supporting Salavat Counter. Ads are hidden and every premium feature is unlocked.</string>
+    <string name="premium_active_body">Thank you for supporting Salavat Counter. Ads are hidden and every premium feature is unlocked for your three-month access period.</string>
+    <string name="premium_active_until">Active until %1$s</string>
     <string name="premium_store_myket">Myket</string>
     <string name="premium_store_bazaar">Cafe Bazaar</string>
     <string name="premium_secure_note">Purchases are verified by the store. No payment information ever reaches this app.</string>

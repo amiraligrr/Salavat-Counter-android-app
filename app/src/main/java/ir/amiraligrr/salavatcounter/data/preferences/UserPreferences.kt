@@ -54,6 +54,7 @@ class UserPreferences(
         val premiumStore = stringPreferencesKey("premium_store")
         val premiumVerifiedAt = longPreferencesKey("premium_verified_at")
         val premiumToken = stringPreferencesKey("premium_token")
+        val premiumExpiresAt = longPreferencesKey("premium_expires_at")
     }
 
     val settings: Flow<AppSettings> = dataStore.data
@@ -88,6 +89,12 @@ class UserPreferences(
 
     suspend fun setOnboardingCompleted() = edit { it[Keys.onboarding] = true }
 
+    suspend fun completeOnboarding(language: LanguageOption, theme: ThemeMode) = edit {
+        it[Keys.onboarding] = true
+        it[Keys.language] = language.name
+        it[Keys.theme] = theme.name
+    }
+
     suspend fun setSelectedDhikr(id: String) = edit { it[Keys.selectedDhikr] = id }
 
     suspend fun setDefaultTarget(target: Int) = edit { it[Keys.defaultTarget] = target }
@@ -99,6 +106,7 @@ class UserPreferences(
         it[Keys.premiumStore] = entitlement.store.orEmpty()
         it[Keys.premiumVerifiedAt] = entitlement.verifiedAt
         it[Keys.premiumToken] = entitlement.purchaseToken.orEmpty()
+        it[Keys.premiumExpiresAt] = entitlement.expiresAt
     }
 
     override suspend fun save(entitlement: PremiumEntitlement) = setPremium(entitlement)
@@ -110,6 +118,7 @@ class UserPreferences(
         it.remove(Keys.premiumStore)
         it.remove(Keys.premiumVerifiedAt)
         it.remove(Keys.premiumToken)
+        it.remove(Keys.premiumExpiresAt)
     }
 
     suspend fun restoreSettings(settings: AppSettings) = edit { preferences ->
@@ -140,7 +149,8 @@ class UserPreferences(
             themeMode = runCatching { ThemeMode.valueOf(storedTheme ?: "") }.getOrDefault(ThemeMode.SYSTEM),
             themeStyle = runCatching { ThemeStyle.valueOf(this[Keys.themeStyle] ?: "") }
                 .getOrDefault(ThemeStyle.CLASSIC),
-            language = runCatching { LanguageOption.valueOf(storedLanguage ?: "") }.getOrDefault(LanguageOption.SYSTEM),
+            language = runCatching { LanguageOption.valueOf(storedLanguage ?: "") }
+                .getOrDefault(LanguageOption.PERSIAN),
             soundEnabled = this[Keys.sound] ?: false,
             hapticsEnabled = this[Keys.haptics] ?: true,
             animationsEnabled = this[Keys.animations] ?: true,
@@ -158,6 +168,7 @@ class UserPreferences(
                 store = this[Keys.premiumStore]?.takeIf { it.isNotBlank() },
                 verifiedAt = this[Keys.premiumVerifiedAt] ?: 0L,
                 purchaseToken = this[Keys.premiumToken]?.takeIf { it.isNotBlank() },
+                expiresAt = this[Keys.premiumExpiresAt] ?: 0L,
             ),
         )
     }

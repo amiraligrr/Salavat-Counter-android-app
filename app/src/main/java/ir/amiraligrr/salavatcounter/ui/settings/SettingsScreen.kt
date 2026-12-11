@@ -110,8 +110,9 @@ fun SettingsScreen(
     val context = LocalContext.current
     val persian = LocalConfiguration.current.locales[0].language == "fa"
     val snackbar = remember { SnackbarHostState() }
-    val hasRoyalAccess = state.settings.premium.isActive ||
-        state.settings.royalPreviewUntil > System.currentTimeMillis()
+    val now = System.currentTimeMillis()
+    val hasRoyalAccess = state.settings.premium.isActiveAt(now) ||
+        state.settings.royalPreviewUntil > now
     var showTargetDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
     var pendingRestore by remember { mutableStateOf<Uri?>(null) }
@@ -201,7 +202,7 @@ fun SettingsScreen(
                 }
                 item {
                     PremiumEntry(
-                        isPremium = state.settings.premium.isActive,
+                        isPremium = state.settings.premium.isActiveAt(System.currentTimeMillis()),
                         onClick = onOpenPremium,
                         modifier = Modifier.padding(horizontal = 20.dp),
                     )

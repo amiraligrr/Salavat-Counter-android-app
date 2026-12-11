@@ -58,6 +58,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ir.amiraligrr.salavatcounter.AppContainer
 import ir.amiraligrr.salavatcounter.R
+import ir.amiraligrr.salavatcounter.core.findActivity
+import ir.amiraligrr.salavatcounter.core.formatLongDate
 import ir.amiraligrr.salavatcounter.domain.billing.StoreChannel
 import ir.amiraligrr.salavatcounter.ui.components.PageHeader
 import ir.amiraligrr.salavatcounter.ui.components.SalavatBackdrop
@@ -81,6 +83,7 @@ fun PremiumScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val extras = LocalSalavatColors.current
     val context = LocalContext.current
+    val activity = context.findActivity()
     val scope = rememberCoroutineScope()
     var watchingAd by remember { mutableStateOf(false) }
     var rewardError by remember { mutableStateOf(false) }
@@ -206,13 +209,14 @@ fun PremiumScreen(
                 if (state.isPremium) {
                     ActivePremiumCard(
                         storeName = storeName,
+                        expiresAt = state.premiumExpiresAt,
                         modifier = Modifier.padding(horizontal = 20.dp),
                     )
                 } else {
                     PurchaseCard(
                         state = state,
                         storeName = storeName,
-                        onPurchase = viewModel::purchase,
+                        onPurchase = { activity?.let(viewModel::purchase) },
                         onRestore = viewModel::restore,
                         onDismissStatus = viewModel::clearStatus,
                         modifier = Modifier.padding(horizontal = 20.dp),
@@ -695,7 +699,12 @@ private fun StatusBanner(
 }
 
 @Composable
-private fun ActivePremiumCard(storeName: String, modifier: Modifier = Modifier) {
+private fun ActivePremiumCard(
+    storeName: String,
+    expiresAt: Long,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
     val extras = LocalSalavatColors.current
     SalavatCard(
         modifier = modifier,
@@ -729,6 +738,20 @@ private fun ActivePremiumCard(storeName: String, modifier: Modifier = Modifier) 
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (expiresAt > 0L) {
+                    val epochDay = java.time.Instant.ofEpochMilli(expiresAt)
+                        .atZone(java.time.ZoneId.systemDefault())
+                        .toLocalDate()
+                        .toEpochDay()
+                    Text(
+                        text = stringResource(
+                            R.string.premium_active_until,
+                            context.formatLongDate(epochDay),
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = extras.goldMuted,
+                    )
+                }
             }
         }
         Spacer(Modifier.height(12.dp))

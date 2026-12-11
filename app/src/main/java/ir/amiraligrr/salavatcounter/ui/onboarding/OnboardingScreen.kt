@@ -12,6 +12,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,14 +35,21 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +66,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ir.amiraligrr.salavatcounter.R
+import ir.amiraligrr.salavatcounter.core.LanguageOption
+import ir.amiraligrr.salavatcounter.core.ThemeMode
 import ir.amiraligrr.salavatcounter.ui.components.BrandMark
 import ir.amiraligrr.salavatcounter.ui.components.SalavatBackdrop
 import ir.amiraligrr.salavatcounter.ui.theme.Amiri
@@ -74,10 +85,17 @@ private val pages = listOf(
 )
 
 @Composable
-fun OnboardingScreen(onFinished: () -> Unit) {
+fun OnboardingScreen(
+    initialLanguage: LanguageOption,
+    initialTheme: ThemeMode,
+    onFinished: (LanguageOption, ThemeMode) -> Unit,
+) {
     val pagerState = rememberPagerState(pageCount = { pages.size })
     val scope = rememberCoroutineScope()
     val isLast = pagerState.currentPage == pages.lastIndex
+    var selectedLanguage by rememberSaveable { mutableStateOf(initialLanguage) }
+    var selectedTheme by rememberSaveable { mutableStateOf(initialTheme) }
+    val finish = { onFinished(selectedLanguage, selectedTheme) }
 
     SalavatBackdrop {
         Column(
@@ -100,7 +118,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onFinished) {
+                TextButton(onClick = finish) {
                     Text(
                         text = stringResource(R.string.onboarding_skip),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -114,7 +132,12 @@ fun OnboardingScreen(onFinished: () -> Unit) {
             ) { page ->
                 OnboardingPageContent(
                     page = pages[page],
+                    pageIndex = page,
                     isActive = pagerState.currentPage == page,
+                    selectedLanguage = selectedLanguage,
+                    selectedTheme = selectedTheme,
+                    onLanguageSelected = { selectedLanguage = it },
+                    onThemeSelected = { selectedTheme = it },
                 )
             }
 
@@ -157,7 +180,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
             Button(
                 onClick = {
                     if (isLast) {
-                        onFinished()
+                        finish()
                     } else {
                         scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                     }
@@ -191,8 +214,17 @@ fun OnboardingScreen(onFinished: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun OnboardingPageContent(page: OnboardingPage, isActive: Boolean) {
+private fun OnboardingPageContent(
+    page: OnboardingPage,
+    pageIndex: Int,
+    isActive: Boolean,
+    selectedLanguage: LanguageOption,
+    selectedTheme: ThemeMode,
+    onLanguageSelected: (LanguageOption) -> Unit,
+    onThemeSelected: (ThemeMode) -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -202,8 +234,44 @@ private fun OnboardingPageContent(page: OnboardingPage, isActive: Boolean) {
         verticalArrangement = Arrangement.Center,
     ) {
         Spacer(Modifier.height(12.dp))
-        OnboardingIllustration(type = page.illustration, animated = isActive)
-        Spacer(Modifier.height(20.dp))
+        if (pageIndex != pages.lastIndex) {
+            OnboardingIllustration(type = page.illustration, animated = isActive)
+            Spacer(Modifier.height(20.dp))
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(54.dp)
+                        .background(
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                            CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Palette,
+                        contentDescription = null,
+                        tint = LocalSalavatColors.current.goldMuted,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(54.dp)
+                        .background(
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                            CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Translate,
+                        contentDescription = null,
+                        tint = LocalSalavatColors.current.goldMuted,
+                    )
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+        }
         Text(
             text = stringResource(page.titleRes),
             style = MaterialTheme.typography.headlineLarge,
@@ -218,6 +286,55 @@ private fun OnboardingPageContent(page: OnboardingPage, isActive: Boolean) {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
+        if (pageIndex == pages.lastIndex) {
+            Spacer(Modifier.height(18.dp))
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, LocalSalavatColors.current.cardBorder),
+            ) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_language),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = selectedLanguage == LanguageOption.PERSIAN,
+                            onClick = { onLanguageSelected(LanguageOption.PERSIAN) },
+                            label = { Text(stringResource(R.string.settings_language_fa)) },
+                        )
+                        FilterChip(
+                            selected = selectedLanguage == LanguageOption.ENGLISH,
+                            onClick = { onLanguageSelected(LanguageOption.ENGLISH) },
+                            label = { Text(stringResource(R.string.settings_language_en)) },
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = stringResource(R.string.settings_theme),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(
+                            ThemeMode.SYSTEM to R.string.settings_theme_system,
+                            ThemeMode.LIGHT to R.string.settings_theme_light,
+                            ThemeMode.DARK to R.string.settings_theme_dark,
+                        ).forEach { (mode, label) ->
+                            FilterChip(
+                                selected = selectedTheme == mode,
+                                onClick = { onThemeSelected(mode) },
+                                label = { Text(stringResource(label)) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
         Spacer(Modifier.height(16.dp))
     }
 }

@@ -20,11 +20,16 @@ import java.util.Locale
 object LocaleController {
     private const val PREFERENCES = "app_locale"
     private const val KEY_LANGUAGE = "language"
+    private const val DEFAULT_LANGUAGE = "fa"
+    private const val SYSTEM_LANGUAGE = "system"
 
     fun wrap(base: Context): Context {
-        val tag = base.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+        val stored = base.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
             .getString(KEY_LANGUAGE, null)
-            ?: return base
+        // Fresh installs default to Persian. An explicit "system" choice is the only path that
+        // follows the device language without an app-level override.
+        if (stored == SYSTEM_LANGUAGE) return base
+        val tag = stored ?: DEFAULT_LANGUAGE
         val locale = Locale.forLanguageTag(tag)
         val configuration = Configuration(base.resources.configuration)
         configuration.setLocale(locale)
@@ -39,13 +44,16 @@ object LocaleController {
     fun sync(activity: Activity, language: LanguageOption) {
         val preferences = activity.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
         val stored = preferences.getString(KEY_LANGUAGE, null)
-        val desired = language.tag
+        val desired = language.tag ?: SYSTEM_LANGUAGE
         if (stored == desired) return
 
         val editor = preferences.edit()
-        if (desired == null) editor.remove(KEY_LANGUAGE) else editor.putString(KEY_LANGUAGE, desired)
-        // commit so that the recreated Activity sees the new value immediately.
+        editor.putString(KEY_LANGUAGE, desired)
+        // commit so that a recreated Activity sees the new value immediately.
         editor.commit()
+        // On a fresh install the wrapped context already defaults to Persian, so don't do a
+        // pointless recreation just to write the same value.
+        if (stored == null && desired == DEFAULT_LANGUAGE) return
         activity.recreate()
     }
 

@@ -1,5 +1,6 @@
 package ir.amiraligrr.salavatcounter.ui.premium
 
+import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -41,6 +42,7 @@ data class PremiumUiState(
     val product: BillingProduct? = null,
     val status: PurchaseUiStatus = PurchaseUiStatus.IDLE,
     val royalPreviewUntil: Long = 0L,
+    val premiumExpiresAt: Long = 0L,
 )
 
 class PremiumViewModel(private val container: AppContainer) : ViewModel() {
@@ -48,27 +50,28 @@ class PremiumViewModel(private val container: AppContainer) : ViewModel() {
     private val product = MutableStateFlow<BillingProduct?>(null)
     private val priceLoading = MutableStateFlow(false)
     private val status = MutableStateFlow(PurchaseUiStatus.IDLE)
-    private val isPremium = repository.isPremium
+    private val entitlement = repository.entitlement
     private val royalPreviewUntil = container.preferences.settings
         .map { it.royalPreviewUntil }
         .distinctUntilChanged()
 
     val uiState: StateFlow<PremiumUiState> = combine(
-        isPremium,
+        entitlement,
         product,
         priceLoading,
         status,
         royalPreviewUntil,
-    ) { premium, billingProduct, loading, purchaseStatus, previewUntil ->
+    ) { currentEntitlement, billingProduct, loading, purchaseStatus, previewUntil ->
         PremiumUiState(
             isLoading = false,
-            isPremium = premium,
+            isPremium = currentEntitlement.isActiveAt(System.currentTimeMillis()),
             store = repository.store,
             billingConfigured = repository.isBillingConfigured,
             priceLoading = loading,
             product = billingProduct,
             status = purchaseStatus,
             royalPreviewUntil = previewUntil,
+            premiumExpiresAt = currentEntitlement.expiresAt,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PremiumUiState())
 
@@ -95,11 +98,11 @@ class PremiumViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun purchase() {
+    fun purchase(activity: Activity) {
         if (status.value == PurchaseUiStatus.PURCHASING || status.value == PurchaseUiStatus.RESTORING) return
         viewModelScope.launch {
             status.value = PurchaseUiStatus.PURCHASING
-            status.value = when (val result = repository.purchase()) {
+            status.value = when (val result = repository.purchase(activity)) {
                 PremiumActionResult.Activated, PremiumActionResult.AlreadyActive -> PurchaseUiStatus.IDLE
                 PremiumActionResult.Cancelled -> PurchaseUiStatus.CANCELLED
                 PremiumActionResult.Pending -> PurchaseUiStatus.PENDING

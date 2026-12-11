@@ -16,7 +16,7 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val themeStyle: ThemeStyle = ThemeStyle.CLASSIC,
     val royalPreviewUntil: Long = 0L,
-    val language: LanguageOption = LanguageOption.SYSTEM,
+    val language: LanguageOption = LanguageOption.PERSIAN,
     val soundEnabled: Boolean = false,
     val hapticsEnabled: Boolean = true,
     val animationsEnabled: Boolean = true,
@@ -35,4 +35,8 @@ data class PremiumEntitlement(
     val store: String? = null,
     val verifiedAt: Long = 0L,
     val purchaseToken: String? = null,
-)
+    val expiresAt: Long = 0L,
+) {
+    fun isActiveAt(now: Long): Boolean =
+        isActive && (expiresAt == 0L || expiresAt > now)
+}
