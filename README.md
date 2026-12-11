@@ -1,1 +1,199 @@
-# Salavat-Counter-androind-app
+# صلوات‌شمار · Salavat Counter
+
+<div align="center">
+
+**A quiet, offline-first companion for Salawat and daily Dhikr.**
+
+Founded by **Amiraligrr**, for everyone, everywhere.
+
+`Kotlin` · `Jetpack Compose` · `Material 3` · `Room` · `DataStore` · `Glance` · `RTL` · `Offline-first`
+
+</div>
+
+---
+
+## The app
+
+Salavat Counter is a premium Islamic counting app for Android. It focuses on one thing done exceptionally well: a fast, beautiful and dependable counting experience. Around it sits a complete personal practice toolkit — a bilingual Dhikr library, daily goals, session history, real statistics and a home-screen widget.
+
+Everything personal stays on the device. There is no account, no sign-in, no tracking profile and no cloud dependency. The app is fully usable without a network connection.
+
+### Highlights
+
+- **A counter built for real use** — immediate counting, undo, finish/reset, custom targets, progress ring, digital Tasbih mode, haptic and optional sound feedback.
+- **Data that survives everything** — every tap is written to Room; active counters, sessions and daily totals survive rotation, backgrounding and process death.
+- **Six built-in Dhikr** — Salawat, Subhan Allah, Alhamdulillah, Allahu Akbar, Astaghfirullah and La ilaha illa Allah, with Persian/English names and descriptions.
+- **Custom Dhikr** — create, edit, archive and give each Dhikr its own Arabic text, bilingual names, descriptions and target.
+- **Real statistics** — today, lifetime, 7/30-day totals, current and longest streak, best day, active days, per-Dhikr breakdown, 12-week activity calendar and personal records. Calculated only from Room data.
+- **Sessions & history** — finish a session to archive its count, target, completion state, start/end time and duration; filter, sort, inspect and delete records.
+- **Daily goals & reminders** — an overall goal plus per-Dhikr goals, a streak summary, and a single optional quiet daily reminder.
+- **Bilingual by design** — complete Persian and English resources, RTL/LTR layouts, Persian digits and Jalali dates in Persian, Gregorian dates in English.
+- **Two real themes** — hand-tuned light and dark emerald palettes plus system following. The dark theme is designed as its own palette, not an inversion.
+- **Home-screen widget** — Glance widget with Dhikr, current count, target, today's total, progress and a real `+1` action.
+- **Private by default** — no analytics, no account, no unnecessary permissions. Manual JSON backup and CSV history export via Android's document picker.
+- **Freemium architecture** — one app per store; Premium is an in-app purchase inside the installed app, never a second APK. A real `Royal Gold` premium theme is gated by verified entitlement.
+
+<br />
+
+## Screenshots
+
+Both light/dark and Persian/English layouts are part of the product. Captured on the Android 36 emulator.
+
+| Counter · dark · Persian | Digital Tasbih · light · English | Statistics · dark · Persian |
+|---|---|---|
+| ![Counter](docs/screenshots/counter-dark-fa.webp) | ![Tasbih](docs/screenshots/tasbih-light-en.webp) | ![Statistics](docs/screenshots/stats-dark-fa.webp) |
+
+| Dhikr library · light · English | Settings · light · English | History · dark · Persian |
+|---|---|---|
+| ![Library](docs/screenshots/library-light-en.webp) | ![Settings](docs/screenshots/settings-light-en.webp) | ![History](docs/screenshots/history-dark-fa.webp) |
+
+| Premium · light · Persian | Onboarding · light · English |
+|---|---|
+| ![Premium](docs/screenshots/premium-light-fa.webp) | ![Onboarding](docs/screenshots/onboarding-light-en.webp) |
+
+## Technology
+
+| Area | Choice |
+|---|---|
+| Language / UI | Kotlin, Jetpack Compose, Material 3 |
+| Architecture | Presentation → ViewModel → Repository → Room/DataStore, with domain models and pure calculators |
+| Persistence | Room 2.7, DataStore Preferences |
+| Navigation | Navigation Compose |
+| Async | Coroutines, StateFlow, Flow |
+| Widget | Jetpack Glance |
+| Reminders | WorkManager |
+| Build | Gradle Kotlin DSL, version catalog, two store flavors |
+| Min / target SDK | 26 / 36 (compile 36) |
+| Fonts | Bundled Vazirmatn and Amiri (SIL OFL 1.1) |
+
+### Dependency injection
+
+A small manual `AppContainer` is used instead of a DI framework. It keeps the graph explicit and the app light. Every ViewModel receives only the container dependencies it needs through a factory.
+
+## Project structure
+
+```
+app/src/main/java/ir/amiraligrr/salavatcounter/
+├── core/              settings models, Jalali/date + digit utilities, locale controller
+├── data/
+│   ├── local/         Room database, DAOs, entities, default Dhikr seed
+│   ├── preferences/   DataStore-backed user settings and premium entitlement
+│   ├── repository/    counters, Dhikr, statistics, goals, backup, premium
+│   ├── billing/       store-provider boundaries (Myket / Cafe Bazaar)
+│   └── ads/           banner + rewarded ad boundaries (Tapsell placeholders)
+├── domain/
+│   ├── model/         UI-independent models and pure statistics logic
+│   └── billing/       billing contracts, purchase outcomes and verification types
+├── notifications/     channels, counter notification, daily WorkManager reminder
+├── widget/            Glance widget and its real increment action
+└── ui/                design system, onboarding, counter, library, statistics,
+                       history, goals, settings, premium, about, legal, navigation
+```
+
+More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## Build
+
+### Requirements
+
+- JDK 17
+- Android SDK with API 36 platform + build tools
+- Internet access for the first Gradle dependency resolution
+
+### Debug builds
+
+```bash
+./gradlew :app:assembleMyketDebug
+./gradlew :app:assembleBazaarDebug
+```
+
+APK output:
+
+```
+app/build/outputs/apk/<flavor>/debug/app-<flavor>-debug.apk
+```
+
+### Release builds
+
+Create a `keystore.properties` file in the repository root (it is git-ignored) and point it to a private signing key:
+
+```properties
+storeFile=/absolute/path/to/release.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+Then:
+
+```bash
+./gradlew :app:assembleMyketRelease
+./gradlew :app:assembleBazaarRelease
+```
+
+A copy of the expected shape is in [`keystore.properties.example`](keystore.properties.example). Never commit signing keys or store secrets.
+
+### Store billing configuration
+
+The app compiles and runs with billing disabled. Purchase UI remains honest: no price is invented, no transaction is faked and Premium is never unlocked locally.
+
+When store credentials are available, provide them through Gradle properties (not source control):
+
+```properties
+# ~/.gradle/gradle.properties
+SALAVAT_PREMIUM_PRODUCT_ID=...
+SALAVAT_BILLING_PUBLIC_KEY=...
+TAPSELL_APP_KEY=...
+TAPSELL_BANNER_ZONE_ID=...
+TAPSELL_REWARDED_ZONE_ID=...
+```
+
+The values become `BuildConfig` fields per flavor. `STORE` is set to `myket` or `bazaar` by the product flavor. The concrete SDK adapters are intentionally placeholders until the official SDKs and registered product IDs are supplied. See [`docs/STORE_INTEGRATION.md`](docs/STORE_INTEGRATION.md) for the integration contract and security requirements.
+
+## Testing
+
+```bash
+./gradlew :app:testMyketDebugUnitTest
+./gradlew :app:assembleMyketDebug :app:assembleBazaarDebug
+```
+
+Coverage includes counter semantics, undo/reset/target crosses, rapid concurrent increments, Room CRUD, file persistence, database reopen, goal persistence, daily/weekly/streak calculations, Jalali conversion, Persian/Arabic digit parsing, localization/RTL resources, premium purchase outcomes, verification-before-entitlement and ad suppression for Premium.
+
+See [`docs/TESTING.md`](docs/TESTING.md) for the exact tested surface and the remaining device QA checklist.
+
+## Privacy
+
+No account. No personal identifiers. Counting data stays in the local Room database. The app only accesses exported files through Android's Storage Access Framework when the user explicitly chooses export or restore.
+
+Advertising is represented by safe placeholders and is not requested until Tapsell credentials are configured; Premium suppresses all ad calls immediately. Store billing, when enabled, is processed by Myket or Cafe Bazaar, and only the verified product/entitlement state is retained.
+
+Full policy draft: [`docs/PRIVACY.md`](docs/PRIVACY.md).
+
+## Branding and icon
+
+The original supplied artwork is preserved as [`Icon.png`](Icon.png). Launcher and in-app assets are derived from it at build time for each density, including adaptive-icon foreground/background layers. The emerald `#075B3D`, deep emerald `#043B2A`, gold `#D9AC52` and ivory `#F5F0E5` palette follows the artwork.
+
+Tagline in the About screen:
+
+> **Founded by [Amiraligrr](https://github.com/amiraligrr), for everyone, everywhere.**
+
+## Current integration status
+
+| Item | Status |
+|---|---|
+| Offline counting, library, stats, history, goals, themes, languages | Implemented and exercised |
+| Glance widget + increment action | Implemented |
+| Local notifications + WorkManager reminder scheduling | Implemented |
+| Premium entitlement → verified purchases only | Implemented at repository layer; store SDK adapters not attached |
+| Myket billing | Provider boundary ready; awaiting official SDK/product registration |
+| Cafe Bazaar (Poolakey) billing | Provider boundary ready; awaiting official SDK/product registration |
+| Tapsell banner/rewarded | Safe placeholders; SDK and placement IDs not configured |
+| Signed release artifacts | Requires the publisher's private signing key |
+
+This repository does **not** fabricate a successful purchase, a price, an advertisement or store credentials. Those integrations are deliberately isolated so they can be completed without touching the app's data or UI layers.
+
+## Credits
+
+- Fonts: [Vazirmatn](https://github.com/rastikerdar/vazirmatn) and [Amiri](https://github.com/aliftype/amiri), SIL Open Font License 1.1. Full texts are bundled under `app/src/main/assets/licenses/`.
+- AndroidX / Jetpack libraries: Apache License 2.0.
+- Application code and branding: © 2026 Amiraligrr. Third-party components retain their respective licences.

@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to Salavat Counter are recorded here.
+
+## [1.0.0] — 2026-12-11
+
+### Added
+
+- Complete offline-first Salavat Counter built with Kotlin, Jetpack Compose and Material 3.
+- Premium emerald/gold design system with custom typography (Vazirmatn/Amiri), hand-tuned light and dark palettes.
+- Full Persian RTL and English LTR localization, Persian digits and Jalali date presentation.
+- Three-page onboarding with persistent first-launch completion.
+- Fast circular counter with immediate optimistic UI, Room-backed persistence, undo, finish/reset, custom/preset targets, progress ring and target-completion notification.
+- Digital Tasbih bead visualization with synchronized counting.
+- Six built-in Dhikr plus custom Dhikr create/edit/archive with bilingual content and targets.
+- Dedicated statistics screen: real daily/lifetime totals, goal progress, current/longest streak, 7/30-day views, activity heatmap, per-Dhikr breakdown, best day, records.
+- Session history with date grouping, filtering, sorting, details and confirmed deletion.
+- Daily goals (overall and per-Dhikr) plus optional WorkManager daily reminder.
+- Settings: theme, language, haptics, sound, animations, default counter style/target, notification preferences, data export/backup/restore/clear, About, privacy and open-source notices.
+- Glance home-screen widget with real one-tap increment and synchronized data.
+- Manual JSON backup/restore and CSV session export through Android's document picker.
+- Premium screen with real store-provided price when configured, entitlement verification, pending/cancel/failure states and restore.
+- Isolated `MyketBillingProvider` and `BazaarBillingProvider` boundaries plus `Tapsell*` placeholders that never fake a purchase or advertisement.
+- Premium `Royal Gold` theme, gated behind verified entitlement. Ad-free promise and Purchase UI remain honest while billing is unconfigured.
+- Myket and Cafe Bazaar product flavors.
+- 39 unit/Robolectric tests covering counter, database, statistics, Jalali dates, localization, entitlement and ad suppression.
+- Privacy policy draft, store integration guide, architecture notes and QA checklist.
+
+### Known integration items
+
+- Store SDK adapters await official myket/Poolakey registration and credentials.
+- Tapsell SDK and placement IDs await configuration.
+- Release signing key is not included (by design).
+- Additional premium counter styles and premium-only motion are intentionally not claimed until implemented; the current premium claim is limited to ad removal, the Royal Gold theme, future access and support. The free build has no ads because Tapsell is not configured.
