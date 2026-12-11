@@ -51,6 +51,8 @@ Both light/dark and Persian/English layouts are part of the product. Captured on
 |---|---|
 | ![Premium](docs/screenshots/premium-light-fa.webp) | ![Onboarding](docs/screenshots/onboarding-light-en.webp) |
 
+Raw **1080×1920 (9:16)** store-ready screenshots are also kept in [`screenshots/9x16`](screenshots/9x16).
+
 ## Technology
 
 | Area | Choice |
