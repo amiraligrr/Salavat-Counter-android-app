@@ -25,9 +25,10 @@ Build verification:
 
 ```bash
 ./gradlew :app:assembleMyketDebug :app:assembleBazaarDebug
+./gradlew :app:assembleMyketRelease :app:assembleBazaarRelease
 ```
 
-Both APKs built successfully on 2026-12-11 with Android SDK 36 / AGP 8.13 / JDK 17.
+All four variants built successfully on 2026-12-11 with Android SDK 36 / AGP 8.13 / JDK 17. Debug APKs were device-installed; the two R8 release APKs are signed-off unsigned artifacts until the publisher's private keystore is supplied. A throwaway QA signing key (kept outside the repository) was used once to verify the R8 release installs and launches.
 
 ## What the automated tests actually cover
 
@@ -98,10 +99,10 @@ On the Android 36 emulator (`Medium_Phone`, 1080×1920) the following were exerc
 - Statistics dashboard with today/goal/streak/records, real data from Room, and live update after counts.
 - Settings screen; light theme, dark theme, and app language switching between English and Persian with Activity recreation (no relaunch loop).
 - Persian RTL layouts across counter, statistics, history, settings, dialogs and bottom navigation.
-- Premium screen, Free vs Premium comparison and unconfigured-billing disclosure.
+- Premium screen and Free vs Premium comparison rendering.
 - Finish/reset archives a session; history shows the session and date grouping.
 - Persian Jalali date, Persian digits and multi-digit counter rendering (dedicated glyph layout for large numerals).
-- The counter notification permission path is coded but needs explicit permission QA with a runtime permission.
+- The counter notification permission path and the unconfigured purchase card are implemented; runtime store/permission QA remains in the checklist below.
 
 These are smoke checks, not a substitute for the release checklist below.
 
@@ -119,6 +120,7 @@ These are smoke checks, not a substitute for the release checklist below.
 - [ ] JSON backup → clear data → restore round-trip; CSV export opening in a spreadsheet.
 - [ ] Real Myket and Cafe Bazaar billing test purchases (success/cancel/pending/restore).
 - [ ] Tapsell banner load/failure and rewarded completion with real zone IDs.
+- [x] Release R8 build compiles and launches on the emulator.
 - [ ] Release R8 build on a physical device.
 - [ ] Signed release APK/AAB installation and store upload.
 
