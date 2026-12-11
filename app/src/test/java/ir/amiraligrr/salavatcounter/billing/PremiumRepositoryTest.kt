@@ -4,7 +4,6 @@ import ir.amiraligrr.salavatcounter.core.PremiumEntitlement
 import ir.amiraligrr.salavatcounter.data.ads.AdManager
 import ir.amiraligrr.salavatcounter.data.ads.BannerAdProvider
 import ir.amiraligrr.salavatcounter.data.ads.RewardedAdProvider
-import ir.amiraligrr.salavatcounter.data.ads.RewardedBenefit
 import ir.amiraligrr.salavatcounter.data.repository.PremiumRepository
 import ir.amiraligrr.salavatcounter.domain.billing.BillingFailure
 import ir.amiraligrr.salavatcounter.domain.billing.BillingProduct
@@ -15,6 +14,8 @@ import ir.amiraligrr.salavatcounter.domain.billing.PurchaseOutcome
 import ir.amiraligrr.salavatcounter.domain.billing.PurchaseRecord
 import ir.amiraligrr.salavatcounter.domain.billing.StoreChannel
 import ir.amiraligrr.salavatcounter.domain.billing.VerificationResult
+import android.content.Context
+import android.view.View
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
@@ -226,43 +227,38 @@ class PremiumRepositoryTest {
 
 private class FakeBanner(
     override val isConfigured: Boolean,
-    override val isReady: Boolean,
-) : BannerAdProvider
+) : BannerAdProvider {
+    override fun createBannerView(context: Context, onFillChanged: (Boolean) -> Unit): View? = null
+    override fun destroyBannerView(view: View) = Unit
+}
 
 private class FakeRewarded(
     override val isConfigured: Boolean,
-    override val isReady: Boolean,
 ) : RewardedAdProvider {
-    override suspend fun show(onReward: (RewardedBenefit) -> Unit): Boolean {
-        if (isConfigured && isReady) onReward(RewardedBenefit.TEMPORARY_THEME)
-        return isConfigured && isReady
-    }
+    override suspend fun show(context: Context): Boolean = isConfigured
 }
 
 class AdManagerTest {
     @Test
     fun `premium suppresses banners immediately`() {
-        val manager = AdManager(FakeBanner(true, true), FakeRewarded(true, true))
+        val manager = AdManager(FakeBanner(true), FakeRewarded(true))
         assertFalse(manager.shouldShowBanner(isPremium = true))
         assertTrue(manager.shouldShowBanner(isPremium = false))
     }
 
     @Test
-    fun `unconfigured placeholders never show or promise an ad`() = runBlocking {
-        val manager = AdManager(FakeBanner(false, false), FakeRewarded(false, false))
+    fun `unconfigured placeholders never show or promise an ad`() {
+        val manager = AdManager(FakeBanner(false), FakeRewarded(false))
         assertFalse(manager.shouldShowBanner(isPremium = false))
         assertFalse(manager.canOfferRewardedAd(isPremium = false))
-        assertFalse(manager.showRewardedAd(isPremium = false) { })
+        assertFalse(manager.bannerConfigured)
+        assertFalse(manager.rewardedConfigured)
     }
 
     @Test
-    fun `rewarded ads are unavailable to premium users`() = runBlocking {
-        var rewarded = false
-        val manager = AdManager(FakeBanner(true, true), FakeRewarded(true, true))
+    fun `rewarded ads are unavailable to premium users`() {
+        val manager = AdManager(FakeBanner(true), FakeRewarded(true))
         assertFalse(manager.canOfferRewardedAd(isPremium = true))
-        assertFalse(
-            manager.showRewardedAd(isPremium = true) { rewarded = true },
-        )
-        assertFalse(rewarded)
+        assertTrue(manager.canOfferRewardedAd(isPremium = false))
     }
 }

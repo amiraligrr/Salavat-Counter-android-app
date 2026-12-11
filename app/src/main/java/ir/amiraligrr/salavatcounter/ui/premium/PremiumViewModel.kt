@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -38,6 +40,7 @@ data class PremiumUiState(
     val priceLoading: Boolean = false,
     val product: BillingProduct? = null,
     val status: PurchaseUiStatus = PurchaseUiStatus.IDLE,
+    val royalPreviewUntil: Long = 0L,
 )
 
 class PremiumViewModel(private val container: AppContainer) : ViewModel() {
@@ -46,13 +49,17 @@ class PremiumViewModel(private val container: AppContainer) : ViewModel() {
     private val priceLoading = MutableStateFlow(false)
     private val status = MutableStateFlow(PurchaseUiStatus.IDLE)
     private val isPremium = repository.isPremium
+    private val royalPreviewUntil = container.preferences.settings
+        .map { it.royalPreviewUntil }
+        .distinctUntilChanged()
 
     val uiState: StateFlow<PremiumUiState> = combine(
         isPremium,
         product,
         priceLoading,
         status,
-    ) { premium, billingProduct, loading, purchaseStatus ->
+        royalPreviewUntil,
+    ) { premium, billingProduct, loading, purchaseStatus, previewUntil ->
         PremiumUiState(
             isLoading = false,
             isPremium = premium,
@@ -61,6 +68,7 @@ class PremiumViewModel(private val container: AppContainer) : ViewModel() {
             priceLoading = loading,
             product = billingProduct,
             status = purchaseStatus,
+            royalPreviewUntil = previewUntil,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PremiumUiState())
 
@@ -116,6 +124,13 @@ class PremiumViewModel(private val container: AppContainer) : ViewModel() {
                 PremiumActionResult.VerificationFailed -> PurchaseUiStatus.VERIFICATION_FAILED
                 is PremiumActionResult.Failed -> PurchaseUiStatus.FAILED
             }
+        }
+    }
+
+    fun grantRoyalPreview(hours: Int = 24) {
+        viewModelScope.launch {
+            val until = System.currentTimeMillis() + hours * 60L * 60L * 1000L
+            container.preferences.setRoyalPreviewUntil(until)
         }
     }
 

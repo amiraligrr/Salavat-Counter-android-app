@@ -329,6 +329,15 @@
     <string name="premium_verification_failed">The purchase could not be verified. Nothing was unlocked.</string>
     <string name="premium_billing_store_note">This version uses %1$s for secure in-app purchases.</string>
     <string name="premium_loading_product">Checking the store for the current price…</string>
+    <string name="premium_reward_title">Try Royal Gold for 24 hours</string>
+    <string name="premium_reward_body">Watch a short video to preview the premium theme. This is a temporary visual preview, not the Premium unlock.</string>
+    <string name="premium_reward_cta">Watch video</string>
+    <string name="premium_reward_watching">Playing video…</string>
+    <string name="premium_reward_active">Royal Gold preview is active</string>
+    <string name="premium_reward_active_body">Enjoy the premium theme for 24 hours. You can watch another video when it expires.</string>
+    <string name="premium_reward_success">Royal Gold preview activated for 24 hours</string>
+    <string name="premium_reward_failed">No video is available right now. Try again later.</string>
+    <string name="premium_reward_note">Optional · supported by advertising</string>
 
     <!-- About & legal -->
     <string name="about_title">About</string>
@@ -344,7 +353,7 @@
     <string name="about_made_with">Designed and built with care.</string>
     <string name="about_website">github.com/amiraligrr</string>
     <string name="legal_privacy_title">Privacy policy</string>
-    <string name="legal_privacy_body">Salavat Counter does not require an account and does not collect your name, phone number, email address or location.\n\nYour dhikr counts, sessions, goals and settings are stored locally on your device. Exports and backups are created only when you choose, and are saved wherever you choose.\n\nWhen store billing is enabled, purchases are processed by Myket or Cafe Bazaar. This app receives only the product and purchase status needed to unlock Premium; payment details never reach the app.\n\nWhen advertising is enabled in a free build, Tapsell may process device and advertising identifiers according to its own policy. Premium removes all advertising. Until advertising identifiers are configured, no ads or ad SDK calls are made.\n\nThe app does not sell personal data and does not upload your counting history.</string>
+    <string name="legal_privacy_body">Salavat Counter does not require an account and does not collect your name, phone number, email address or location.\n\nYour dhikr counts, sessions, goals and settings are stored locally on your device. Exports and backups are created only when you choose, and are saved wherever you choose.\n\nWhen store billing is enabled, purchases are processed by Myket or Cafe Bazaar. This app receives only the product and purchase status needed to unlock Premium; payment details never reach the app.\n\nThe free build uses Tapsell to display a banner away from the counter and optional rewarded videos. Tapsell may process device and advertising identifiers according to its own policy. Rewarded videos are voluntary and only grant temporary decorative previews; they never unlock Premium. Premium removes all advertising immediately.\n\nThe app does not sell personal data and does not upload your counting history.</string>
     <string name="legal_notices_title">Open-source notices</string>
     <string name="legal_notices_body">Salavat Counter is built with AndroidX, Jetpack Compose, Room, DataStore, WorkManager, Navigation Compose and Jetpack Glance, licensed under the Apache License 2.0.\n\nVazirmatn and Amiri typefaces are licensed under the SIL Open Font License 1.1. Full license texts are bundled with the application.\n\nKotlin and Kotlin Coroutines are licensed under the Apache License 2.0.</string>
     <string name="about_icon_content_description">Salavat Counter emblem</string>

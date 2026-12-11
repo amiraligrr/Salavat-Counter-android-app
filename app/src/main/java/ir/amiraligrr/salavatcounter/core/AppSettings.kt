@@ -15,6 +15,7 @@ enum class ThemeStyle { CLASSIC, ROYAL_GOLD }
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val themeStyle: ThemeStyle = ThemeStyle.CLASSIC,
+    val royalPreviewUntil: Long = 0L,
     val language: LanguageOption = LanguageOption.SYSTEM,
     val soundEnabled: Boolean = false,
     val hapticsEnabled: Boolean = true,

@@ -49,6 +49,7 @@ class UserPreferences(
         val onboarding = booleanPreferencesKey("onboarding_completed")
         val selectedDhikr = stringPreferencesKey("selected_dhikr")
         val defaultTarget = intPreferencesKey("default_target")
+        val royalPreviewUntil = longPreferencesKey("royal_preview_until")
         val premium = booleanPreferencesKey("premium_active")
         val premiumStore = stringPreferencesKey("premium_store")
         val premiumVerifiedAt = longPreferencesKey("premium_verified_at")
@@ -91,6 +92,8 @@ class UserPreferences(
 
     suspend fun setDefaultTarget(target: Int) = edit { it[Keys.defaultTarget] = target }
 
+    suspend fun setRoyalPreviewUntil(timestamp: Long) = edit { it[Keys.royalPreviewUntil] = timestamp }
+
     suspend fun setPremium(entitlement: PremiumEntitlement) = edit {
         it[Keys.premium] = entitlement.isActive
         it[Keys.premiumStore] = entitlement.store.orEmpty()
@@ -121,6 +124,7 @@ class UserPreferences(
         preferences[Keys.reminderEnabled] = settings.reminderEnabled
         preferences[Keys.reminderMinutes] = settings.reminderMinutes
         preferences[Keys.defaultTarget] = settings.defaultTarget
+        preferences[Keys.royalPreviewUntil] = 0L
         settings.selectedDhikrId?.let { preferences[Keys.selectedDhikr] = it }
         // Premium entitlement is intentionally not restored from user-generated files.
     }
@@ -148,6 +152,7 @@ class UserPreferences(
             onboardingCompleted = this[Keys.onboarding] ?: false,
             selectedDhikrId = this[Keys.selectedDhikr],
             defaultTarget = (this[Keys.defaultTarget] ?: 33).coerceIn(1, 1_000_000),
+            royalPreviewUntil = this[Keys.royalPreviewUntil] ?: 0L,
             premium = PremiumEntitlement(
                 isActive = this[Keys.premium] ?: false,
                 store = this[Keys.premiumStore]?.takeIf { it.isNotBlank() },

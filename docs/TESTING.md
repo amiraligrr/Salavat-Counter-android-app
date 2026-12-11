@@ -102,7 +102,8 @@ On the Android 36 emulator (`Medium_Phone`, 1080×1920) the following were exerc
 - Premium screen and Free vs Premium comparison rendering.
 - Finish/reset archives a session; history shows the session and date grouping.
 - Persian Jalali date, Persian digits and multi-digit counter rendering (dedicated glyph layout for large numerals).
-- The counter notification permission path and the unconfigured purchase card are implemented; runtime store/permission QA remains in the checklist below.
+- The counter notification permission path, Tapsell banner slot and rewarded theme-preview path are implemented; runtime ad-fill/store/permission QA remains in the checklist below.
+- Tapsell SDK initialized on the emulator and a live rewarded ad activity opened using the supplied app key/zone IDs. Completion/reward and banner fill were not claimed as passed.
 
 These are smoke checks, not a substitute for the release checklist below.
 
@@ -119,7 +120,7 @@ These are smoke checks, not a substitute for the release checklist below.
 - [ ] WorkManager reminder after reboot and at a selected time (allow OS scheduling tolerance).
 - [ ] JSON backup → clear data → restore round-trip; CSV export opening in a spreadsheet.
 - [ ] Real Myket and Cafe Bazaar billing test purchases (success/cancel/pending/restore).
-- [ ] Tapsell banner load/failure and rewarded completion with real zone IDs.
+- [ ] Tapsell banner load/failure and rewarded completion/failure with the live app key and zone IDs on a physical device.
 - [x] Release R8 build compiles and launches on the emulator.
 - [ ] Release R8 build on a physical device.
 - [ ] Signed release APK/AAB installation and store upload.

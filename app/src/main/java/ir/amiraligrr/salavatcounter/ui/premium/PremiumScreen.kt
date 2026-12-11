@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.WorkspacePremium
@@ -37,12 +38,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -64,6 +70,7 @@ import ir.amiraligrr.salavatcounter.ui.theme.Gold
 import ir.amiraligrr.salavatcounter.ui.theme.Ivory
 import ir.amiraligrr.salavatcounter.ui.theme.LocalSalavatColors
 import ir.amiraligrr.salavatcounter.ui.theme.Spacing
+import kotlinx.coroutines.launch
 
 @Composable
 fun PremiumScreen(
@@ -73,6 +80,11 @@ fun PremiumScreen(
     val viewModel: PremiumViewModel = viewModel(factory = PremiumViewModel.factory(container))
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val extras = LocalSalavatColors.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var watchingAd by remember { mutableStateOf(false) }
+    var rewardError by remember { mutableStateOf(false) }
+    val previewActive = state.royalPreviewUntil > System.currentTimeMillis()
     val storeName = stringResource(
         when (state.store) {
             StoreChannel.MYKET -> R.string.premium_store_myket
@@ -207,6 +219,127 @@ fun PremiumScreen(
                     )
                 }
             }
+            if (!state.isPremium) {
+                item { Spacer(Modifier.height(12.dp)) }
+                item {
+                    RewardedPreviewCard(
+                        previewActive = previewActive,
+                        watching = watchingAd,
+                        failed = rewardError,
+                        enabled = container.adManager.canOfferRewardedAd(isPremium = false),
+                        onWatch = {
+                            scope.launch {
+                                watchingAd = true
+                                rewardError = false
+                                val earned = container.adManager.showRewardedAd(context, isPremium = false)
+                                watchingAd = false
+                                if (earned) {
+                                    viewModel.grantRoyalPreview()
+                                } else {
+                                    rewardError = true
+                                }
+                            }
+                        },
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RewardedPreviewCard(
+    previewActive: Boolean,
+    watching: Boolean,
+    failed: Boolean,
+    enabled: Boolean,
+    onWatch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (!enabled) return
+    val extras = LocalSalavatColors.current
+    SalavatCard(
+        modifier = modifier,
+        contentPadding = 18.dp,
+        containerColor = extras.gold.copy(alpha = 0.08f),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(extras.gold.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = if (previewActive) Icons.Rounded.CheckCircle else Icons.Rounded.PlayCircle,
+                    contentDescription = null,
+                    tint = extras.goldMuted,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(
+                        if (previewActive) R.string.premium_reward_active else R.string.premium_reward_title,
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(
+                        if (previewActive) R.string.premium_reward_active_body else R.string.premium_reward_body,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (!previewActive) {
+            Spacer(Modifier.height(12.dp))
+            Button(
+                onClick = onWatch,
+                enabled = enabled && !watching,
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+            ) {
+                if (watching) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                } else {
+                    Icon(Icons.Rounded.PlayCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(
+                    text = stringResource(
+                        if (watching) R.string.premium_reward_watching else R.string.premium_reward_cta,
+                    ),
+                )
+            }
+            if (failed) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.premium_reward_failed),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.premium_reward_note),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

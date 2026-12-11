@@ -73,6 +73,7 @@ import ir.amiraligrr.salavatcounter.domain.model.DailyTotal
 import ir.amiraligrr.salavatcounter.domain.model.GoalProgress
 import ir.amiraligrr.salavatcounter.domain.model.StatisticsSnapshot
 import ir.amiraligrr.salavatcounter.ui.components.DhikrMonogram
+import ir.amiraligrr.salavatcounter.ui.components.BannerAdSlot
 import ir.amiraligrr.salavatcounter.ui.components.EmptyState
 import ir.amiraligrr.salavatcounter.ui.components.LargeNumberText
 import ir.amiraligrr.salavatcounter.ui.components.PageHeader
@@ -100,6 +101,7 @@ fun StatisticsScreen(
         factory = StatisticsViewModel.factory(container),
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val isPremium by container.premiumRepository.isPremium.collectAsStateWithLifecycle(initialValue = false)
     val context = LocalContext.current
     val persian = LocalConfiguration.current.locales[0].language == "fa"
 
@@ -272,6 +274,14 @@ fun StatisticsScreen(
                             }
                         }
                     }
+                }
+                item { Spacer(Modifier.height(8.dp)) }
+                item {
+                    BannerAdSlot(
+                        adManager = container.adManager,
+                        isPremium = isPremium,
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
                 }
             }
         }

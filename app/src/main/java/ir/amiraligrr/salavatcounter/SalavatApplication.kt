@@ -3,6 +3,7 @@ package ir.amiraligrr.salavatcounter
 import android.app.Application
 import android.content.Context
 import ir.amiraligrr.salavatcounter.core.LocaleController
+import ir.amiraligrr.salavatcounter.data.ads.TapsellInitializer
 
 class SalavatApplication : Application() {
     lateinit var container: AppContainer
@@ -14,6 +15,7 @@ class SalavatApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        TapsellInitializer.initialize(this)
         container = AppContainer(this)
         container.bootstrap()
     }

@@ -20,7 +20,7 @@ When in-app billing is configured, purchases are processed by Myket or Cafe Baza
 
 ### Advertising
 
-The current repository includes safe advertising placeholders and makes no ad requests until Tapsell credentials and placements are configured. When enabled in a free build, Tapsell may process device/advertising identifiers under its own privacy policy. Premium removes all advertising. The final published Privacy policy must disclose the exact Tapsell SDK version and data collection before release.
+The free build uses Tapsell for a standard banner away from the counting surface and optional rewarded videos. Tapsell may process device/advertising identifiers under its own privacy policy. Rewarded videos are voluntary and only grant temporary decorative previews; they never unlock Premium. Premium removes all advertising immediately. The published policy should be kept in sync with the exact Tapsell SDK version and store data-safety declarations.
 
 ### Security and retention
 
@@ -52,7 +52,7 @@ This policy will be updated when billing or advertising integrations are activat
 
 ### تبلیغات
 
-این نسخه از مخزن، فقط جایگزین امن برای تبلیغات دارد و تا تنظیم‌شدن اطلاعات تپسل هیچ درخواست تبلیغاتی انجام نمی‌دهد. با فعال‌شدن تبلیغات در نسخهٔ رایگان، تپسل ممکن است شناسه‌های دستگاه و تبلیغات را طبق سیاست خود پردازش کند. نسخهٔ ویژه همهٔ تبلیغات را حذف می‌کند. پیش از انتشار، سیاست نهایی باید نسخهٔ SDK تپسل و جزئیات جمع‌آوری داده را به‌طور دقیق افشا کند.
+نسخهٔ رایگان از تپسل برای یک بنر استاندارد دور از صفحهٔ شمارش و ویدیوهای جایزه‌ای اختیاری استفاده می‌کند. تپسل ممکن است شناسه‌های دستگاه و تبلیغات را طبق سیاست خود پردازش کند. ویدیوهای جایزه‌ای اختیاری‌اند و فقط پیش‌نمایش موقت پوسته می‌دهند؛ هرگز نسخهٔ ویژه را فعال نمی‌کنند. نسخهٔ ویژه همهٔ تبلیغات را فوراً حذف می‌کند. سیاست منتشرشده باید با نسخهٔ دقیق SDK تپسل و اظهارنامه‌های دادهٔ فروشگاه هم‌سان بماند.
 
 ### امنیت و نگهداری
 

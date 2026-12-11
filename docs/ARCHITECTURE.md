@@ -83,7 +83,7 @@ PremiumScreen → PremiumViewModel → PremiumRepository → PremiumBillingProvi
 - Not configured → providers report unavailable; no placeholder creative is shown and no SDK call is made.
 - Rewarded benefits are optional/decorative only; core counting is never gated behind an ad.
 
-Tapsell SDK imports are meant to remain entirely inside `data/ads`; providers expose only a configured/ready state to the rest of the app.
+Tapsell SDK imports remain inside `data/ads`; the UI receives only a banner view handle through `AdManager`, and rewarded completion returns a boolean. Premium entitlement is evaluated before a banner view is created or a rewarded request is made.
 
 ## Widget and reminders
 

@@ -27,7 +27,11 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -66,6 +70,7 @@ import ir.amiraligrr.salavatcounter.ui.settings.SettingsScreen
 import ir.amiraligrr.salavatcounter.ui.statistics.StatisticsScreen
 import ir.amiraligrr.salavatcounter.ui.theme.LocalSalavatColors
 import ir.amiraligrr.salavatcounter.ui.theme.SalavatTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 object Routes {
@@ -94,11 +99,20 @@ fun SalavatApp(container: AppContainer) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(current.royalPreviewUntil) {
+        now = System.currentTimeMillis()
+        while (current.royalPreviewUntil > System.currentTimeMillis()) {
+            delay(60_000)
+            now = System.currentTimeMillis()
+        }
+    }
+    val royalActive = current.premium.isActive || current.royalPreviewUntil > now
 
     SalavatTheme(
         themeMode = current.themeMode,
         systemDark = systemDark,
-        themeStyle = if (current.premium.isActive) current.themeStyle else ThemeStyle.CLASSIC,
+        themeStyle = if (royalActive) current.themeStyle else ThemeStyle.CLASSIC,
     ) {
         val view = LocalView.current
         SideEffect {

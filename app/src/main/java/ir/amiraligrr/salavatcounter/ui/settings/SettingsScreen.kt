@@ -110,6 +110,8 @@ fun SettingsScreen(
     val context = LocalContext.current
     val persian = LocalConfiguration.current.locales[0].language == "fa"
     val snackbar = remember { SnackbarHostState() }
+    val hasRoyalAccess = state.settings.premium.isActive ||
+        state.settings.royalPreviewUntil > System.currentTimeMillis()
     var showTargetDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
     var pendingRestore by remember { mutableStateOf<Uri?>(null) }
@@ -247,22 +249,22 @@ fun SettingsScreen(
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 FilterChip(
                                     selected = state.settings.themeStyle == ThemeStyle.CLASSIC ||
-                                        !state.settings.premium.isActive,
+                                        !hasRoyalAccess,
                                     onClick = { viewModel.setThemeStyle(ThemeStyle.CLASSIC) },
                                     label = { Text(stringResource(R.string.settings_theme_classic)) },
                                 )
                                 FilterChip(
                                     selected = state.settings.themeStyle == ThemeStyle.ROYAL_GOLD &&
-                                        state.settings.premium.isActive,
+                                        hasRoyalAccess,
                                     onClick = {
-                                        if (state.settings.premium.isActive) {
+                                        if (hasRoyalAccess) {
                                             viewModel.setThemeStyle(ThemeStyle.ROYAL_GOLD)
                                         } else {
                                             onOpenPremium()
                                         }
                                     },
                                     label = { Text(stringResource(R.string.settings_theme_royal)) },
-                                    leadingIcon = if (!state.settings.premium.isActive) {
+                                    leadingIcon = if (!hasRoyalAccess) {
                                         {
                                             Icon(
                                                 Icons.Rounded.Lock,

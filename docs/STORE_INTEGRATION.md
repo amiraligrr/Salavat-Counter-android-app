@@ -107,24 +107,18 @@ purchase → provider.verifyPurchase() == valid → acknowledgement succeeds →
 
 ## Advertising (Tapsell)
 
-The app's `AdManager` and provider interfaces are ready. Tapsell is intentionally not linked yet:
+The app uses the Tapsell Android SDK (legacy 4.9.16 API, resolved from Maven Central) with the configured public app key and zone IDs:
 
-- `TapsellBannerAdProvider.isReady` is false, so `shouldShowBanner()` returns false and no empty ad is displayed.
-- `TapsellRewardedAdProvider.show()` returns false and never invokes a reward callback.
-- Premium users are suppressed at the `AdManager` policy level before any provider check.
-- No placement IDs were invented.
+- `TapsellInitializer` initializes the SDK once in the Application when `TAPSELL_APP_KEY` is non-blank.
+- `TapsellBannerAdProvider` creates a 320×50 `TapsellBannerView` for the standard placement. The Compose slot stays collapsed until Tapsell reports `onRequestFilled`; no fake creative is ever shown.
+- The only banner placement is at the bottom of Statistics, away from the counter.
+- `TapsellRewardedAdProvider` requests/show the rewarded placement on explicit user action and returns true only when the SDK reports a completed reward. It powers an optional **24-hour Royal Gold visual preview**; it never grants Premium entitlement.
+- Premium users are suppressed at the `AdManager` policy level before any provider view or request.
+- `shouldShowBanner` and `canOfferRewardedAd` make ad visibility deterministic from the verified entitlement state.
 
-To complete the integration:
+The banner/rewarded fill path still needs live QA on a physical device with the production Tapsell account. If fill is empty, the banner slot remains collapsed and the rewarded UI reports failure; it does not fabricate an ad or a reward.
 
-1. Add the official Tapsell SDK dependency and any required repositories.
-2. Initialise Tapsell once in the Application (only when `TAPSELL_APP_KEY` is configured).
-3. Implement banner load/error/ready callbacks in `TapsellBannerAdProvider`.
-4. Implement rewarded load/show/closed/reward callbacks in `TapsellRewardedAdProvider`.
-5. Add only banner placements that never overlap or interfere with the counter. Use `PremiumRepository.isPremium` → `AdManager` to hide immediately after activation.
-6. Only data-driven optional/decorative benefits may be rewarded; never essential counting, history or data export.
-7. Update the baked Privacy policy and store data-safety declarations before shipping ads.
-
-No ad request should occur when the build has no Tapsell credentials. The current placeholders meet that requirement.
+The public app key/zone IDs live in `gradle.properties` as ad identifiers (they are embedded in every APK anyway). Never put store verification secrets or signing keys there.
 
 ## Release checklist
 
@@ -135,7 +129,9 @@ No ad request should occur when the build has no Tapsell credentials. The curren
 - [ ] Verify valid, cancelled, failed, pending, already-owned and restored purchases on a real device.
 - [ ] Confirm Premium hides ads and unlocks the intended extra features immediately.
 - [ ] Decide server-side verification if required; host the verification endpoint.
-- [ ] Configure Tapsell credentials/placement IDs and test load/failure paths.
+- [x] Configure Tapsell credentials/placement IDs and initialize the SDK.
+- [x] Verify the rewarded placement can open on the emulator with the live key.
+- [ ] Verify banner fill/failure and rewarded completion on a physical device.
 - [ ] Update Privacy policy / store disclosures for billing and ads.
 - [ ] Create a private release keystore and build signed release APKs/AABs.
 - [ ] Test fresh install, upgrade, backup/restore and process death on API 26, 30, 33+.

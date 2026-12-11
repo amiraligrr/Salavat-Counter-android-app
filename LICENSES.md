@@ -7,7 +7,7 @@
 
 ## Android libraries
 
-AndroidX, Jetpack Compose, Room, DataStore, WorkManager, Navigation Compose and Jetpack Glance are licensed under the Apache License 2.0. Kotlin and Kotlin Coroutines are licensed under the Apache License 2.0.
+AndroidX, Jetpack Compose, Room, DataStore, WorkManager, Navigation Compose and Jetpack Glance are licensed under the Apache License 2.0. Kotlin and Kotlin Coroutines are licensed under the Apache License 2.0. The Tapsell Android SDK is licensed under the Apache License 2.0.
 
 ## Application artwork and branding
 

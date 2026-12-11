@@ -31,7 +31,8 @@ Everything personal stays on the device. There is no account, no sign-in, no tra
 - **Two real themes** — hand-tuned light and dark emerald palettes plus system following. The dark theme is designed as its own palette, not an inversion.
 - **Home-screen widget** — Glance widget with Dhikr, current count, target, today's total, progress and a real `+1` action.
 - **Private by default** — no analytics, no account, no unnecessary permissions. Manual JSON backup and CSV history export via Android's document picker.
-- **Freemium architecture** — one app per store; Premium is an in-app purchase inside the installed app, never a second APK. A real `Royal Gold` premium theme is gated by verified entitlement.
+- **Freemium architecture** — one app per store; Premium is an in-app purchase inside the installed app, never a second APK. A real `Royal Gold` premium theme is gated by verified entitlement, and a voluntary rewarded video can grant a 24-hour theme preview.
+- **Respectful monetization** — a standard Tapsell banner lives only away from the counting surface; optional rewarded videos never gate essential features and never unlock Premium.
 
 <br />
 
@@ -82,7 +83,7 @@ app/src/main/java/ir/amiraligrr/salavatcounter/
 │   ├── preferences/   DataStore-backed user settings and premium entitlement
 │   ├── repository/    counters, Dhikr, statistics, goals, backup, premium
 │   ├── billing/       store-provider boundaries (Myket / Cafe Bazaar)
-│   └── ads/           banner + rewarded ad boundaries (Tapsell placeholders)
+│   └── ads/           Tapsell banner/rewarded providers and Premium gating policy
 ├── domain/
 │   ├── model/         UI-independent models and pure statistics logic
 │   └── billing/       billing contracts, purchase outcomes and verification types
@@ -150,7 +151,7 @@ TAPSELL_BANNER_ZONE_ID=...
 TAPSELL_REWARDED_ZONE_ID=...
 ```
 
-The values become `BuildConfig` fields per flavor. `STORE` is set to `myket` or `bazaar` by the product flavor. The concrete SDK adapters are intentionally placeholders until the official SDKs and registered product IDs are supplied. See [`docs/STORE_INTEGRATION.md`](docs/STORE_INTEGRATION.md) for the integration contract and security requirements.
+The values become `BuildConfig` fields per flavor. `STORE` is set to `myket` or `bazaar` by the product flavor. Tapsell is integrated with public app/zone IDs; store billing SDK adapters remain placeholders until official Myket/Poolakey credentials and registered product IDs are supplied. See [`docs/STORE_INTEGRATION.md`](docs/STORE_INTEGRATION.md) for the integration contract and security requirements.
 
 ## Testing
 
@@ -167,7 +168,7 @@ See [`docs/TESTING.md`](docs/TESTING.md) for the exact tested surface and the re
 
 No account. No personal identifiers. Counting data stays in the local Room database. The app only accesses exported files through Android's Storage Access Framework when the user explicitly chooses export or restore.
 
-Advertising is represented by safe placeholders and is not requested until Tapsell credentials are configured; Premium suppresses all ad calls immediately. Store billing, when enabled, is processed by Myket or Cafe Bazaar, and only the verified product/entitlement state is retained.
+Advertising is handled through Tapsell: a banner appears only away from the counter and only while Premium is inactive; optional rewarded videos grant a temporary Royal Gold preview, never Premium. Premium suppresses all ad calls immediately. Store billing, when enabled, is processed by Myket or Cafe Bazaar, and only the verified product/entitlement state is retained.
 
 Full policy draft: [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
@@ -189,7 +190,7 @@ Tagline in the About screen:
 | Premium entitlement → verified purchases only | Implemented at repository layer; store SDK adapters not attached |
 | Myket billing | Provider boundary ready; awaiting official SDK/product registration |
 | Cafe Bazaar (Poolakey) billing | Provider boundary ready; awaiting official SDK/product registration |
-| Tapsell banner/rewarded | Safe placeholders; SDK and placement IDs not configured |
+| Tapsell banner/rewarded | SDK integrated with the supplied app key and zone IDs; standard banner on Statistics; optional rewarded Royal Gold preview. A live rewarded ad was opened in emulator QA; banner fill/completion still need physical-device QA. |
 | Signed release artifacts | Requires the publisher's private signing key |
 
 This repository does **not** fabricate a successful purchase, a price, an advertisement or store credentials. Those integrations are deliberately isolated so they can be completed without touching the app's data or UI layers.
