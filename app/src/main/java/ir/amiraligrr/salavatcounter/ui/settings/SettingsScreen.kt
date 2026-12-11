@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -82,6 +83,7 @@ import ir.amiraligrr.salavatcounter.core.CounterStyle
 import ir.amiraligrr.salavatcounter.core.localizedNumber
 import ir.amiraligrr.salavatcounter.core.LanguageOption
 import ir.amiraligrr.salavatcounter.core.ThemeMode
+import ir.amiraligrr.salavatcounter.core.ThemeStyle
 import ir.amiraligrr.salavatcounter.ui.components.ConfirmDialog
 import ir.amiraligrr.salavatcounter.ui.components.PageHeader
 import ir.amiraligrr.salavatcounter.ui.components.SalavatBackdrop
@@ -234,6 +236,44 @@ fun SettingsScreen(
                                         },
                                     )
                                 }
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                text = stringResource(R.string.settings_theme_style),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(
+                                    selected = state.settings.themeStyle == ThemeStyle.CLASSIC ||
+                                        !state.settings.premium.isActive,
+                                    onClick = { viewModel.setThemeStyle(ThemeStyle.CLASSIC) },
+                                    label = { Text(stringResource(R.string.settings_theme_classic)) },
+                                )
+                                FilterChip(
+                                    selected = state.settings.themeStyle == ThemeStyle.ROYAL_GOLD &&
+                                        state.settings.premium.isActive,
+                                    onClick = {
+                                        if (state.settings.premium.isActive) {
+                                            viewModel.setThemeStyle(ThemeStyle.ROYAL_GOLD)
+                                        } else {
+                                            onOpenPremium()
+                                        }
+                                    },
+                                    label = { Text(stringResource(R.string.settings_theme_royal)) },
+                                    leadingIcon = if (!state.settings.premium.isActive) {
+                                        {
+                                            Icon(
+                                                Icons.Rounded.Lock,
+                                                contentDescription = stringResource(R.string.premium_title),
+                                                modifier = Modifier.size(14.dp),
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                )
                             }
                             Spacer(Modifier.height(12.dp))
                             Text(

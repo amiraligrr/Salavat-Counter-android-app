@@ -180,6 +180,7 @@ class BackupRepository(
 
     private fun AppSettings.toSafeJson() = JSONObject().apply {
         put("theme", themeMode.name)
+        put("themeStyle", themeStyle.name)
         put("language", language.name)
         put("sound", soundEnabled)
         put("haptics", hapticsEnabled)
@@ -197,6 +198,9 @@ class BackupRepository(
             .getOrDefault(ir.amiraligrr.salavatcounter.core.ThemeMode.SYSTEM),
         language = runCatching { ir.amiraligrr.salavatcounter.core.LanguageOption.valueOf(optString("language")) }
             .getOrDefault(ir.amiraligrr.salavatcounter.core.LanguageOption.SYSTEM),
+        themeStyle = runCatching {
+            ir.amiraligrr.salavatcounter.core.ThemeStyle.valueOf(optString("themeStyle"))
+        }.getOrDefault(ir.amiraligrr.salavatcounter.core.ThemeStyle.CLASSIC),
         soundEnabled = optBoolean("sound", false),
         hapticsEnabled = optBoolean("haptics", true),
         animationsEnabled = optBoolean("animations", true),

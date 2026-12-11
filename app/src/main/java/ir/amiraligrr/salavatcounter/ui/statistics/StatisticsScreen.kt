@@ -74,6 +74,7 @@ import ir.amiraligrr.salavatcounter.domain.model.GoalProgress
 import ir.amiraligrr.salavatcounter.domain.model.StatisticsSnapshot
 import ir.amiraligrr.salavatcounter.ui.components.DhikrMonogram
 import ir.amiraligrr.salavatcounter.ui.components.EmptyState
+import ir.amiraligrr.salavatcounter.ui.components.LargeNumberText
 import ir.amiraligrr.salavatcounter.ui.components.PageHeader
 import ir.amiraligrr.salavatcounter.ui.components.SalavatBackdrop
 import ir.amiraligrr.salavatcounter.ui.components.SalavatCard
@@ -315,14 +316,10 @@ private fun TodayHero(
         }
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(
-                text = context.localizedNumber(snapshot.todayTotal),
-                style = MaterialTheme.typography.displayLarge.copy(
-                    fontSize = 60.sp,
-                    fontFeatureSettings = "tnum",
-                ),
+            LargeNumberText(
+                value = snapshot.todayTotal,
+                fontSize = 60.sp,
                 color = Ivory,
-                maxLines = 1,
             )
             Spacer(Modifier.width(10.dp))
             Text(

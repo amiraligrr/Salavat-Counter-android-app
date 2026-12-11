@@ -47,7 +47,7 @@ import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.rounded.Undo
+import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material3.CircularProgressIndicator
@@ -109,6 +109,7 @@ import ir.amiraligrr.salavatcounter.ui.components.BrandMark
 import ir.amiraligrr.salavatcounter.ui.components.ConfirmDialog
 import ir.amiraligrr.salavatcounter.ui.components.DhikrMonogram
 import ir.amiraligrr.salavatcounter.ui.components.HomeHeader
+import ir.amiraligrr.salavatcounter.ui.components.LargeNumberText
 import ir.amiraligrr.salavatcounter.ui.components.SalavatBackdrop
 import ir.amiraligrr.salavatcounter.ui.components.SalavatCard
 import ir.amiraligrr.salavatcounter.ui.components.StatTile
@@ -577,14 +578,10 @@ private fun CountText(count: Int, text: String, color: Color) {
         digits <= 7 -> 42.sp
         else -> 34.sp
     }
-    Text(
-        text = text,
-        style = MaterialTheme.typography.displayLarge.copy(
-            fontSize = size,
-            fontFeatureSettings = "tnum",
-        ),
+    LargeNumberText(
+        value = count,
+        fontSize = size,
         color = color,
-        maxLines = 1,
     )
 }
 
@@ -711,14 +708,10 @@ private fun TasbihCounter(
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = context.localizedNumber(count),
-                style = MaterialTheme.typography.displayLarge.copy(
-                    fontSize = 54.sp,
-                    fontFeatureSettings = "tnum",
-                ),
+            LargeNumberText(
+                value = count,
+                fontSize = 54.sp,
                 color = scheme.onSurface,
-                maxLines = 1,
             )
             Text(
                 text = stringResource(R.string.counter_of_target, context.localizedNumber(target)),
@@ -791,7 +784,7 @@ private fun CounterActions(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CounterAction(
-            icon = Icons.Rounded.Undo,
+            icon = Icons.AutoMirrored.Rounded.Undo,
             label = stringResource(R.string.counter_undo_short),
             onClick = onUndo,
             enabled = canUndo,

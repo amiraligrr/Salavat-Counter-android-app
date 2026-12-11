@@ -13,6 +13,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import ir.amiraligrr.salavatcounter.MainActivity
 import ir.amiraligrr.salavatcounter.R
+import ir.amiraligrr.salavatcounter.core.LocaleController
 import ir.amiraligrr.salavatcounter.core.localizedNumber
 import ir.amiraligrr.salavatcounter.domain.model.CounterState
 import ir.amiraligrr.salavatcounter.domain.model.Dhikr
@@ -58,20 +59,21 @@ class NotificationHelper(private val context: Context) {
         val now = System.currentTimeMillis()
         if (!force && now - lastCounterPostAt < 450L) return
         lastCounterPostAt = now
-        val count = context.localizedNumber(state.count)
-        val target = context.localizedNumber(state.target)
+        val localized = LocaleController.wrap(context)
+        val count = localized.localizedNumber(state.count)
+        val target = localized.localizedNumber(state.target)
         val notification = NotificationCompat.Builder(context, CHANNEL_COUNTER)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.notification_counter_title, localizedDhikrName, count))
-            .setContentText(context.getString(R.string.notification_counter_body))
-            .setSubText(context.getString(R.string.format_goal, target))
+            .setContentTitle(localized.getString(R.string.notification_counter_title, localizedDhikrName, count))
+            .setContentText(localized.getString(R.string.notification_counter_body))
+            .setSubText(localized.getString(R.string.format_goal, target))
             .setContentIntent(openAppIntent())
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setSilent(true)
             .setOnlyAlertOnce(true)
             .setOngoing(false)
-            .addAction(0, context.getString(R.string.notification_counter_action), openAppIntent())
+            .addAction(0, localized.getString(R.string.notification_counter_action), openAppIntent())
             .build()
         notifySafely(NOTIFICATION_COUNTER, notification)
     }
@@ -82,14 +84,15 @@ class NotificationHelper(private val context: Context) {
 
     fun showTargetCompleted(localizedDhikrName: String, targetCount: Int) {
         if (!hasNotificationPermission()) return
+        val localized = LocaleController.wrap(context)
         val notification = NotificationCompat.Builder(context, CHANNEL_REMINDER)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.notification_target_title))
+            .setContentTitle(localized.getString(R.string.notification_target_title))
             .setContentText(
-                context.getString(
+                localized.getString(
                     R.string.notification_target_body,
                     localizedDhikrName,
-                    context.localizedNumber(targetCount),
+                    localized.localizedNumber(targetCount),
                 ),
             )
             .setContentIntent(openAppIntent())
@@ -101,10 +104,11 @@ class NotificationHelper(private val context: Context) {
 
     fun showDailyReminder(localizedDhikrName: String) {
         if (!hasNotificationPermission()) return
+        val localized = LocaleController.wrap(context)
         val notification = NotificationCompat.Builder(context, CHANNEL_REMINDER)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.notification_reminder_title))
-            .setContentText(context.getString(R.string.notification_reminder_body, localizedDhikrName))
+            .setContentTitle(localized.getString(R.string.notification_reminder_title))
+            .setContentText(localized.getString(R.string.notification_reminder_body, localizedDhikrName))
             .setContentIntent(openAppIntent())
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)

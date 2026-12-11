@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.dp
 import ir.amiraligrr.salavatcounter.core.ThemeMode
+import ir.amiraligrr.salavatcounter.core.ThemeStyle
 
 val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
@@ -35,6 +36,7 @@ val LocalSalavatColors = staticCompositionLocalOf { LightExtraColors }
 fun SalavatTheme(
     themeMode: ThemeMode,
     systemDark: Boolean,
+    themeStyle: ThemeStyle = ThemeStyle.CLASSIC,
     content: @Composable () -> Unit,
 ) {
     val dark = when (themeMode) {
@@ -42,8 +44,14 @@ fun SalavatTheme(
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    val colorScheme = if (dark) DarkColors else LightColors
-    val extras = if (dark) DarkExtraColors else LightExtraColors
+    val colorScheme = when (themeStyle) {
+        ThemeStyle.CLASSIC -> if (dark) DarkColors else LightColors
+        ThemeStyle.ROYAL_GOLD -> if (dark) RoyalGoldDarkColors else RoyalGoldLightColors
+    }
+    val extras = when (themeStyle) {
+        ThemeStyle.CLASSIC -> if (dark) DarkExtraColors else LightExtraColors
+        ThemeStyle.ROYAL_GOLD -> if (dark) RoyalGoldDarkExtra else RoyalGoldLightExtra
+    }
     CompositionLocalProvider(LocalSalavatColors provides extras) {
         MaterialTheme(
             colorScheme = colorScheme,

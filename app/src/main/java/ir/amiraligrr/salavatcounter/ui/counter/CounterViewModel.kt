@@ -15,6 +15,7 @@ import ir.amiraligrr.salavatcounter.domain.model.Goal
 import ir.amiraligrr.salavatcounter.domain.model.GoalProgress
 import ir.amiraligrr.salavatcounter.domain.model.StatisticsSnapshot
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,6 +55,7 @@ data class CounterUiState(
     val targetReached: Boolean get() = counter?.isTargetReached == true
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class CounterViewModel(private val container: AppContainer) : ViewModel() {
     private val preferences = container.preferences
     private val writeMutex = Mutex()

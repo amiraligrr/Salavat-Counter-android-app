@@ -12,6 +12,7 @@ import ir.amiraligrr.salavatcounter.core.AppSettings
 import ir.amiraligrr.salavatcounter.core.CounterStyle
 import ir.amiraligrr.salavatcounter.core.LanguageOption
 import ir.amiraligrr.salavatcounter.core.ThemeMode
+import ir.amiraligrr.salavatcounter.core.ThemeStyle
 import ir.amiraligrr.salavatcounter.core.todayEpochDay
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -50,6 +51,10 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setTheme(mode: ThemeMode) = viewModelScope.launch {
         container.preferences.setTheme(mode)
+    }
+
+    fun setThemeStyle(style: ThemeStyle) = viewModelScope.launch {
+        container.preferences.setThemeStyle(style)
     }
 
     fun setLanguage(language: LanguageOption) = viewModelScope.launch {

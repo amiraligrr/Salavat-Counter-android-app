@@ -12,6 +12,8 @@ import java.text.DateFormat
 
 data class JalaliDate(val year: Int, val month: Int, val day: Int)
 
+private val PersianLocale = Locale.forLanguageTag("fa-IR")
+
 private val jalaliBreaks = intArrayOf(
     -61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210,
     1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178,
@@ -115,7 +117,7 @@ fun Context.localizedNumber(value: Int): String = localizedNumber(value.toLong()
 
 fun Context.localizedNumber(value: Long): String {
     val raw = java.text.NumberFormat.getIntegerInstance(
-        if (isPersianUi()) Locale("fa", "IR") else Locale.ENGLISH,
+        if (isPersianUi()) PersianLocale else Locale.ENGLISH,
     ).format(value)
     return if (isPersianUi()) toPersianDigits(raw) else raw
 }
@@ -136,7 +138,7 @@ fun Context.formatLongDate(epochDay: Long): String {
     return if (isPersianUi()) {
         val jalali = gregorianToJalali(date.year, date.monthValue, date.dayOfMonth)
         val months = resources.getStringArray(ir.amiraligrr.salavatcounter.R.array.jalali_months)
-        val weekday = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale("fa", "IR"))
+        val weekday = date.dayOfWeek.getDisplayName(TextStyle.SHORT, PersianLocale)
         toPersianDigits("$weekday ${jalali.day} ${months.getOrElse(jalali.month - 1) { "" }} ${jalali.year}")
     } else {
         date.format(DateTimeFormatter.ofPattern("EEEE, MMM d, yyyy", Locale.ENGLISH))
@@ -144,7 +146,7 @@ fun Context.formatLongDate(epochDay: Long): String {
 }
 
 fun Context.formatTime(epochMillis: Long): String {
-    val locale = if (isPersianUi()) Locale("fa", "IR") else Locale.ENGLISH
+    val locale = if (isPersianUi()) PersianLocale else Locale.ENGLISH
     val text = DateFormat.getTimeInstance(DateFormat.SHORT, locale)
         .format(java.util.Date(epochMillis))
     return if (isPersianUi()) toPersianDigits(text) else text
@@ -163,14 +165,14 @@ fun Context.formatDayHeader(epochDay: Long, todayEpochDay: Long): String = when 
 }
 
 fun Context.weekdayNarrow(epochDay: Long): String {
-    val locale = if (isPersianUi()) Locale("fa", "IR") else Locale.ENGLISH
+    val locale = if (isPersianUi()) PersianLocale else Locale.ENGLISH
     val day = LocalDate.ofEpochDay(epochDay).dayOfWeek
     return day.getDisplayName(TextStyle.NARROW, locale)
         .ifBlank { day.getDisplayName(TextStyle.SHORT, locale) }
 }
 
 fun Context.weekdayShort(epochDay: Long): String {
-    val locale = if (isPersianUi()) Locale("fa", "IR") else Locale.ENGLISH
+    val locale = if (isPersianUi()) PersianLocale else Locale.ENGLISH
     return LocalDate.ofEpochDay(epochDay).dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
 }
 

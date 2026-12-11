@@ -126,10 +126,16 @@ fun PremiumScreen(
                     Spacer(Modifier.height(6.dp))
                     SimpleRowDivider()
                     ComparisonRow(stringResource(R.string.premium_comparison_counter), freeIncluded = true, premiumIncluded = true)
-                    ComparisonRow(stringResource(R.string.premium_comparison_stats), freeIncluded = false, premiumIncluded = true, freeLabel = stringResource(R.string.premium_basic), premiumLabel = stringResource(R.string.premium_full))
+                    ComparisonRow(stringResource(R.string.premium_comparison_stats), freeIncluded = true, premiumIncluded = true)
                     ComparisonRow(stringResource(R.string.premium_comparison_goals), freeIncluded = true, premiumIncluded = true)
                     ComparisonRow(stringResource(R.string.premium_comparison_ads), freeIncluded = false, premiumIncluded = true)
-                    ComparisonRow(stringResource(R.string.premium_comparison_themes), freeIncluded = false, premiumIncluded = true, freeLabel = stringResource(R.string.premium_basic), premiumLabel = stringResource(R.string.premium_full))
+                    ComparisonRow(
+                        stringResource(R.string.premium_comparison_themes),
+                        freeIncluded = true,
+                        premiumIncluded = true,
+                        freeLabel = stringResource(R.string.settings_theme_classic),
+                        premiumLabel = stringResource(R.string.settings_theme_royal),
+                    )
                 }
             }
             item { Spacer(Modifier.height(12.dp)) }
@@ -146,9 +152,7 @@ fun PremiumScreen(
                     listOf(
                         R.string.premium_benefit_ads,
                         R.string.premium_benefit_themes,
-                        R.string.premium_benefit_styles,
-                        R.string.premium_benefit_animations,
-                        R.string.premium_benefit_stats,
+                        R.string.premium_benefit_future,
                         R.string.premium_benefit_support,
                     ).forEach { benefit ->
                         Row(
@@ -405,8 +409,7 @@ private fun PurchaseCard(
                 text = priceText,
                 style = MaterialTheme.typography.displaySmall.copy(
                     fontSize = 30.sp,
-                    fontFeatureSettings = "tnum",
-                ),
+                                    ),
                 color = if (state.product != null) extras.goldMuted else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

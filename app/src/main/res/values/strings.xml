@@ -213,6 +213,9 @@
     <string name="settings_subtitle">Make the app your own</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme">Theme</string>
+    <string name="settings_theme_style">Theme style</string>
+    <string name="settings_theme_classic">Classic</string>
+    <string name="settings_theme_royal">Royal Gold</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
@@ -275,15 +278,16 @@
     <string name="premium_plan_free">Free</string>
     <string name="premium_plan_premium">Premium</string>
     <string name="premium_free_counter">Complete counter &amp; all dhikr</string>
-    <string name="premium_free_stats">Today, streaks &amp; basic history</string>
+    <string name="premium_free_stats">Complete statistics &amp; history</string>
     <string name="premium_free_theme">Light, dark &amp; both languages</string>
     <string name="premium_free_no_ads">Supported by occasional ads</string>
     <string name="premium_benefit_ads">Completely ad-free</string>
-    <string name="premium_benefit_themes">Exclusive visual themes</string>
+    <string name="premium_benefit_themes">The exclusive Royal Gold theme</string>
     <string name="premium_benefit_styles">Additional counter styles</string>
     <string name="premium_benefit_animations">Premium animations</string>
     <string name="premium_benefit_stats">Advanced statistics &amp; insights</string>
     <string name="premium_benefit_support">Support independent development</string>
+    <string name="premium_benefit_future">Early access to future premium features</string>
     <string name="premium_compare_free">Free</string>
     <string name="premium_compare_premium">Premium</string>
     <string name="premium_cta">Upgrade to Premium</string>
@@ -313,7 +317,7 @@
     <string name="premium_comparison_stats">Statistics &amp; history</string>
     <string name="premium_comparison_goals">Daily goals</string>
     <string name="premium_comparison_ads">No advertising</string>
-    <string name="premium_comparison_themes">Themes &amp; customization</string>
+    <string name="premium_comparison_themes">Theme style</string>
     <string name="premium_basic">Basic</string>
     <string name="premium_full">Full</string>
     <string name="premium_benefits_title">Premium benefits</string>

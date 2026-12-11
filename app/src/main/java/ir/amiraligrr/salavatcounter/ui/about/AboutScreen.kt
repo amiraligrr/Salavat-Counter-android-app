@@ -19,7 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material3.Icon
@@ -159,7 +159,7 @@ fun AboutScreen(
                     )
                     SimpleRowDivider()
                     AboutRow(
-                        icon = Icons.Rounded.OpenInNew,
+                        icon = Icons.AutoMirrored.Rounded.OpenInNew,
                         title = stringResource(R.string.about_github),
                         subtitle = stringResource(R.string.about_website),
                         onClick = { uriHandler.openUri(github) },
@@ -260,7 +260,7 @@ private fun AboutRow(
         }
         if (trailingIcon) {
             Icon(
-                imageVector = Icons.Rounded.OpenInNew,
+                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                 contentDescription = null,
                 tint = extras.gold,
                 modifier = Modifier.size(16.dp),
@@ -344,7 +344,7 @@ fun LegalScreen(document: LegalDocument, onBack: () -> Unit) {
                             )
                         }
                         Icon(
-                            imageVector = Icons.Rounded.OpenInNew,
+                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                             contentDescription = null,
                             tint = LocalSalavatColors.current.gold,
                             modifier = Modifier.size(16.dp),

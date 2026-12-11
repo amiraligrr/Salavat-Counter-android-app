@@ -17,6 +17,7 @@ import ir.amiraligrr.salavatcounter.core.CounterStyle
 import ir.amiraligrr.salavatcounter.core.LanguageOption
 import ir.amiraligrr.salavatcounter.core.PremiumEntitlement
 import ir.amiraligrr.salavatcounter.core.ThemeMode
+import ir.amiraligrr.salavatcounter.core.ThemeStyle
 import ir.amiraligrr.salavatcounter.domain.billing.EntitlementStore
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +37,7 @@ class UserPreferences(
 
     private object Keys {
         val theme = stringPreferencesKey("theme")
+        val themeStyle = stringPreferencesKey("theme_style")
         val language = stringPreferencesKey("language")
         val sound = booleanPreferencesKey("sound")
         val haptics = booleanPreferencesKey("haptics")
@@ -63,6 +65,8 @@ class UserPreferences(
     override val entitlement: Flow<PremiumEntitlement> = settings.map { it.premium }
 
     suspend fun setTheme(mode: ThemeMode) = edit { it[Keys.theme] = mode.name }
+
+    suspend fun setThemeStyle(style: ThemeStyle) = edit { it[Keys.themeStyle] = style.name }
 
     suspend fun setLanguage(language: LanguageOption) = edit { it[Keys.language] = language.name }
 
@@ -107,6 +111,7 @@ class UserPreferences(
 
     suspend fun restoreSettings(settings: AppSettings) = edit { preferences ->
         preferences[Keys.theme] = settings.themeMode.name
+        preferences[Keys.themeStyle] = settings.themeStyle.name
         preferences[Keys.language] = settings.language.name
         preferences[Keys.sound] = settings.soundEnabled
         preferences[Keys.haptics] = settings.hapticsEnabled
@@ -129,6 +134,8 @@ class UserPreferences(
         val storedTheme = this[Keys.theme]
         return AppSettings(
             themeMode = runCatching { ThemeMode.valueOf(storedTheme ?: "") }.getOrDefault(ThemeMode.SYSTEM),
+            themeStyle = runCatching { ThemeStyle.valueOf(this[Keys.themeStyle] ?: "") }
+                .getOrDefault(ThemeStyle.CLASSIC),
             language = runCatching { LanguageOption.valueOf(storedLanguage ?: "") }.getOrDefault(LanguageOption.SYSTEM),
             soundEnabled = this[Keys.sound] ?: false,
             hapticsEnabled = this[Keys.haptics] ?: true,

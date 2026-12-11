@@ -213,6 +213,9 @@
     <string name="settings_subtitle">برنامه را مالِ خودتان کنید</string>
     <string name="settings_appearance">ظاهر</string>
     <string name="settings_theme">پوسته</string>
+    <string name="settings_theme_style">سبک پوسته</string>
+    <string name="settings_theme_classic">کلاسیک</string>
+    <string name="settings_theme_royal">طلایی سلطنتی</string>
     <string name="settings_theme_system">هماهنگ با سیستم</string>
     <string name="settings_theme_light">روشن</string>
     <string name="settings_theme_dark">تاریک</string>
@@ -275,15 +278,16 @@
     <string name="premium_plan_free">رایگان</string>
     <string name="premium_plan_premium">ویژه</string>
     <string name="premium_free_counter">شمارندهٔ کامل و همهٔ اذکار</string>
-    <string name="premium_free_stats">آمار امروز، پیوستگی و تاریخچهٔ پایه</string>
+    <string name="premium_free_stats">آمار و تاریخچهٔ کامل</string>
     <string name="premium_free_theme">پوستهٔ روشن، تاریک و هر دو زبان</string>
     <string name="premium_free_no_ads">با تبلیغات گاه‌به‌گاه همراه است</string>
     <string name="premium_benefit_ads">کاملاً بدون تبلیغات</string>
-    <string name="premium_benefit_themes">پوسته‌های بصری ویژه</string>
+    <string name="premium_benefit_themes">پوستهٔ اختصاصی طلایی سلطنتی</string>
     <string name="premium_benefit_styles">سبک‌های بیشتر برای شمارنده</string>
     <string name="premium_benefit_animations">پویانمایی‌های ویژه</string>
     <string name="premium_benefit_stats">آمار و بینش پیشرفته</string>
     <string name="premium_benefit_support">حمایت از توسعهٔ مستقل</string>
+    <string name="premium_benefit_future">دسترسی زودتر به امکانات ویژهٔ آینده</string>
     <string name="premium_compare_free">رایگان</string>
     <string name="premium_compare_premium">ویژه</string>
     <string name="premium_cta">ارتقا به نسخهٔ ویژه</string>
@@ -313,7 +317,7 @@
     <string name="premium_comparison_stats">آمار و تاریخچه</string>
     <string name="premium_comparison_goals">اهداف روزانه</string>
     <string name="premium_comparison_ads">بدون تبلیغات</string>
-    <string name="premium_comparison_themes">پوسته و شخصی‌سازی</string>
+    <string name="premium_comparison_themes">سبک پوسته</string>
     <string name="premium_basic">پایه</string>
     <string name="premium_full">کامل</string>
     <string name="premium_benefits_title">مزایای ویژه</string>

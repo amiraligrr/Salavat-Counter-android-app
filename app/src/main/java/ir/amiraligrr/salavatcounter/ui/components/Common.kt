@@ -22,7 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -34,6 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,14 +42,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import ir.amiraligrr.salavatcounter.R
+import ir.amiraligrr.salavatcounter.core.localizedNumber
 import ir.amiraligrr.salavatcounter.ui.theme.Amiri
+import ir.amiraligrr.salavatcounter.ui.theme.Vazirmatn
 import ir.amiraligrr.salavatcounter.ui.theme.LocalSalavatColors
 import ir.amiraligrr.salavatcounter.ui.theme.Spacing
 
@@ -168,7 +179,7 @@ fun HomeHeader(
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
         ) {
             Icon(
-                imageVector = Icons.Rounded.MenuBook,
+                imageVector = Icons.AutoMirrored.Rounded.MenuBook,
                 contentDescription = stringResource(R.string.library_title),
                 tint = MaterialTheme.colorScheme.onSurface,
             )
@@ -458,3 +469,49 @@ fun SimpleRowDivider(modifier: Modifier = Modifier) {
             .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
     )
 }
+
+
+/**
+ * Renders a large numeric value one glyph at a time with an explicit LTR digit sequence.
+ *
+ * Android's text shaper can drop the Persian zero dot when a multi-digit numeral is laid out with
+ * very large display styles on some devices. Splitting the numeral into individual glyphs keeps
+ * the string readable while preserving the native Persian digit forms and the same visual style.
+ */
+@Composable
+fun LargeNumberText(
+    value: Int,
+    fontSize: TextUnit,
+    color: Color,
+    modifier: Modifier = Modifier,
+    fontFamily: FontFamily = Vazirmatn,
+) {
+    val context = LocalContext.current
+    val localized = context.localizedNumberValue(value)
+    val style = MaterialTheme.typography.displayLarge.copy(
+        fontFamily = fontFamily,
+        fontSize = fontSize,
+        letterSpacing = 0.sp,
+        fontWeight = FontWeight.SemiBold,
+    )
+    val description = stringResource(R.string.counter_announcement, localized)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier = modifier.clearAndSetSemantics { contentDescription = description },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            localized.forEach { character ->
+                Text(
+                    text = character.toString(),
+                    style = style,
+                    color = color,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+private fun android.content.Context.localizedNumberValue(value: Int): String =
+    localizedNumber(value)

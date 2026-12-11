@@ -596,7 +596,7 @@ private fun formatReminderTime(minutes: Int, persian: Boolean): String {
         set(Calendar.MINUTE, minutes % 60)
         set(Calendar.SECOND, 0)
     }
-    val locale = if (persian) Locale("fa", "IR") else Locale.ENGLISH
+    val locale = if (persian) Locale.forLanguageTag("fa-IR") else Locale.ENGLISH
     val text = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT, locale).format(calendar.time)
     return if (persian) toPersianDigits(text) else text
 }

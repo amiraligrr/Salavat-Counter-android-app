@@ -29,7 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
@@ -181,7 +181,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                 )
                 Spacer(Modifier.width(8.dp))
                 Icon(
-                    imageVector = if (isLast) Icons.Rounded.AutoAwesome else Icons.Rounded.ArrowForward,
+                    imageVector = if (isLast) Icons.Rounded.AutoAwesome else Icons.AutoMirrored.Rounded.ArrowForward,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp),
                 )
@@ -314,7 +314,6 @@ private fun TasbihIllustration(pulse: Float) {
                 size = Size(size.minDimension * 0.44f, size.minDimension * 0.44f),
                 style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round),
             )
-            drawCircle(color = primary, radius = 8.dp.toPx(), center = center)
         }
         Text(
             text = "33",

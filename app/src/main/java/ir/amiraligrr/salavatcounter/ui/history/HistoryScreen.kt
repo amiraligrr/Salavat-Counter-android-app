@@ -23,7 +23,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Sort
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -46,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -112,7 +114,7 @@ fun HistoryScreen(
                             actions = {
                                 IconButton(onClick = viewModel::toggleSort) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Sort,
+                                        imageVector = Icons.AutoMirrored.Rounded.Sort,
                                         contentDescription = stringResource(
                                             if (state.sortNewest) R.string.history_sort_newest
                                             else R.string.history_sort_oldest,
@@ -255,11 +257,23 @@ private fun DayHeader(text: String, count: Int) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.weight(1f))
-        Text(
-            text = LocalContext.current.localizedNumber(count),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Box(
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+                .padding(horizontal = 9.dp, vertical = 3.dp),
+        ) {
+            val context = LocalContext.current
+            Text(
+                text = pluralStringResource(
+                    R.plurals.plural_sessions,
+                    count,
+                    context.localizedNumber(count),
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -331,12 +345,14 @@ private fun SessionCard(
                         text = stringResource(R.string.history_completed),
                         color = extras.success,
                         background = extras.success.copy(alpha = 0.12f),
+                        icon = Icons.Rounded.CheckCircle,
                     )
                 } else {
                     StatusPill(
                         text = stringResource(R.string.history_incomplete),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         background = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                        icon = Icons.Rounded.Schedule,
                     )
                 }
                 Spacer(Modifier.width(8.dp))
@@ -364,7 +380,12 @@ private fun SessionCard(
 }
 
 @Composable
-private fun StatusPill(text: String, color: androidx.compose.ui.graphics.Color, background: androidx.compose.ui.graphics.Color) {
+private fun StatusPill(
+    text: String,
+    color: androidx.compose.ui.graphics.Color,
+    background: androidx.compose.ui.graphics.Color,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+) {
     Row(
         modifier = Modifier
             .clip(CircleShape)
@@ -374,7 +395,7 @@ private fun StatusPill(text: String, color: androidx.compose.ui.graphics.Color, 
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Icon(
-            imageVector = Icons.Rounded.CheckCircle,
+            imageVector = icon,
             contentDescription = null,
             tint = color,
             modifier = Modifier.size(12.dp),

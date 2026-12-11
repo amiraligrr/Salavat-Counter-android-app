@@ -27,7 +27,6 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -50,8 +49,8 @@ import androidx.navigation.navArgument
 import ir.amiraligrr.salavatcounter.AppContainer
 import ir.amiraligrr.salavatcounter.R
 import ir.amiraligrr.salavatcounter.core.AppSettings
-import ir.amiraligrr.salavatcounter.core.LocaleController
 import ir.amiraligrr.salavatcounter.core.ThemeMode
+import ir.amiraligrr.salavatcounter.core.ThemeStyle
 import ir.amiraligrr.salavatcounter.ui.about.AboutScreen
 import ir.amiraligrr.salavatcounter.ui.about.LegalDocument
 import ir.amiraligrr.salavatcounter.ui.about.LegalScreen
@@ -96,7 +95,11 @@ fun SalavatApp(container: AppContainer) {
         ThemeMode.DARK -> true
     }
 
-    SalavatTheme(themeMode = current.themeMode, systemDark = systemDark) {
+    SalavatTheme(
+        themeMode = current.themeMode,
+        systemDark = systemDark,
+        themeStyle = if (current.premium.isActive) current.themeStyle else ThemeStyle.CLASSIC,
+    ) {
         val view = LocalView.current
         SideEffect {
             val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
@@ -104,10 +107,6 @@ fun SalavatApp(container: AppContainer) {
             controller.isAppearanceLightStatusBars = !dark
             controller.isAppearanceLightNavigationBars = !dark
         }
-        LaunchedEffect(current.language) {
-            LocaleController.apply(current.language)
-        }
-
         if (settings == null) {
             LoadingCanvas()
             return@SalavatTheme

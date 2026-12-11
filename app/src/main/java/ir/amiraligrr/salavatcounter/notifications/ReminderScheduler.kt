@@ -7,6 +7,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import ir.amiraligrr.salavatcounter.SalavatApplication
+import ir.amiraligrr.salavatcounter.core.LocaleController
 import ir.amiraligrr.salavatcounter.core.localizedNumber
 import java.time.Duration
 import java.time.ZonedDateTime
@@ -26,7 +27,8 @@ class ReminderWorker(
         val selectedId = settings.selectedDhikrId
         val dhikr = selectedId?.let { app.container.dhikrRepository.getDhikr(it) }
             ?: app.container.dhikrRepository.getDhikr(ir.amiraligrr.salavatcounter.data.local.seed.DefaultDhikrs.SALAWAT_ID)
-        val persian = app.resources.configuration.locales[0].language == "fa"
+        val localized = LocaleController.wrap(app)
+        val persian = localized.resources.configuration.locales[0].language == "fa"
         val name = dhikr?.localizedName(persian) ?: ""
         app.container.notificationHelper.showDailyReminder(name)
         return Result.success()
