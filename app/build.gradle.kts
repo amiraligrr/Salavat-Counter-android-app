@@ -26,6 +26,8 @@ val bazaarPublicKey = providers.gradleProperty("SALAVAT_BAZAAR_PUBLIC_KEY").orEl
 val tapsellAppKey = providers.gradleProperty("TAPSELL_APP_KEY").orElse("").get()
 val tapsellBannerId = providers.gradleProperty("TAPSELL_BANNER_ZONE_ID").orElse("").get()
 val tapsellRewardedId = providers.gradleProperty("TAPSELL_REWARDED_ZONE_ID").orElse("").get()
+val arionApiKey = providers.gradleProperty("ARION_API_KEY").orElse("").get()
+val arionBaseUrl = providers.gradleProperty("ARION_BASE_URL").orElse("https://arion.amiraligrr.ir/api/v1").get()
 
 android {
     namespace = "ir.amiraligrr.salavatcounter"
@@ -35,8 +37,8 @@ android {
         applicationId = "ir.amiraligrr.salavatcounter"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -45,6 +47,8 @@ android {
         buildConfigField("String", "TAPSELL_APP_KEY", quoted(tapsellAppKey))
         buildConfigField("String", "TAPSELL_BANNER_ZONE_ID", quoted(tapsellBannerId))
         buildConfigField("String", "TAPSELL_REWARDED_ZONE_ID", quoted(tapsellRewardedId))
+        buildConfigField("String", "ARION_API_KEY", quoted(arionApiKey))
+        buildConfigField("String", "ARION_BASE_URL", quoted(arionBaseUrl))
     }
 
     flavorDimensions += "store"
@@ -171,6 +175,7 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
     implementation(libs.tapsell.sdk)
+    implementation(files("libs/arion-sdk-1.0.0.aar"))
     "myketImplementation"(libs.myket.billing.client)
     implementation(libs.kotlinx.coroutines.android)
 

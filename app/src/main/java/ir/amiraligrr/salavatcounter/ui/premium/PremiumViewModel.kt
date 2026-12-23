@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ir.amiraligrr.salavatcounter.AppContainer
+import ir.amiraligrr.salavatcounter.BuildConfig
+import ir.amiraligrr.salavatcounter.data.arion.ArionTelemetry
 import ir.amiraligrr.salavatcounter.data.repository.PremiumProductState
 import ir.amiraligrr.salavatcounter.domain.billing.BillingProduct
 import ir.amiraligrr.salavatcounter.domain.billing.PremiumActionResult
@@ -102,7 +104,12 @@ class PremiumViewModel(private val container: AppContainer) : ViewModel() {
         if (status.value == PurchaseUiStatus.PURCHASING || status.value == PurchaseUiStatus.RESTORING) return
         viewModelScope.launch {
             status.value = PurchaseUiStatus.PURCHASING
-            status.value = when (val result = repository.purchase(activity)) {
+            ArionTelemetry.event(
+                "premium_purchase_started",
+                mapOf("store" to repository.store.key, "product_id" to BuildConfig.PREMIUM_PRODUCT_ID),
+            )
+            val result = repository.purchase(activity)
+            status.value = when (result) {
                 PremiumActionResult.Activated, PremiumActionResult.AlreadyActive -> PurchaseUiStatus.IDLE
                 PremiumActionResult.Cancelled -> PurchaseUiStatus.CANCELLED
                 PremiumActionResult.Pending -> PurchaseUiStatus.PENDING
@@ -111,6 +118,7 @@ class PremiumViewModel(private val container: AppContainer) : ViewModel() {
                 PremiumActionResult.VerificationFailed -> PurchaseUiStatus.VERIFICATION_FAILED
                 is PremiumActionResult.Failed -> PurchaseUiStatus.FAILED
             }
+            logPurchaseOutcome(result, restored = false)
         }
     }
 
@@ -118,7 +126,9 @@ class PremiumViewModel(private val container: AppContainer) : ViewModel() {
         if (status.value == PurchaseUiStatus.PURCHASING || status.value == PurchaseUiStatus.RESTORING) return
         viewModelScope.launch {
             status.value = PurchaseUiStatus.RESTORING
-            status.value = when (val result = repository.restore()) {
+            ArionTelemetry.event("premium_restore_started", mapOf("store" to repository.store.key))
+            val result = repository.restore()
+            status.value = when (result) {
                 PremiumActionResult.Activated, PremiumActionResult.AlreadyActive -> PurchaseUiStatus.IDLE
                 PremiumActionResult.Cancelled -> PurchaseUiStatus.CANCELLED
                 PremiumActionResult.Pending -> PurchaseUiStatus.PENDING
@@ -127,6 +137,7 @@ class PremiumViewModel(private val container: AppContainer) : ViewModel() {
                 PremiumActionResult.VerificationFailed -> PurchaseUiStatus.VERIFICATION_FAILED
                 is PremiumActionResult.Failed -> PurchaseUiStatus.FAILED
             }
+            logPurchaseOutcome(result, restored = true)
         }
     }
 
@@ -134,6 +145,41 @@ class PremiumViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             val until = System.currentTimeMillis() + hours * 60L * 60L * 1000L
             container.preferences.setRoyalPreviewUntil(until)
+            ArionTelemetry.event("royal_preview_activated", mapOf("hours" to hours))
+        }
+    }
+
+    private fun logPurchaseOutcome(result: PremiumActionResult, restored: Boolean) {
+        val status = when (result) {
+            PremiumActionResult.Activated -> if (restored) "restored" else "success"
+            PremiumActionResult.AlreadyActive -> if (restored) "restored" else "already_active"
+            PremiumActionResult.Cancelled -> "cancelled"
+            PremiumActionResult.Pending -> "pending"
+            PremiumActionResult.NoPurchase -> "no_purchase"
+            PremiumActionResult.NotConfigured -> "not_configured"
+            PremiumActionResult.VerificationFailed -> "verification_failed"
+            is PremiumActionResult.Failed -> "failed"
+        }
+        val eventName = if (restored) "premium_restore_result" else "premium_purchase_result"
+        ArionTelemetry.event(
+            eventName,
+            mapOf("status" to status, "store" to repository.store.key),
+        )
+        val recordStatus = when (status) {
+            "success", "restored", "already_active", "cancelled", "pending", "verification_failed", "failed" ->
+                status
+            else -> null
+        }
+        if (recordStatus != null) {
+            ArionTelemetry.record(
+                "premium_purchase",
+                mapOf(
+                    "product_id" to BuildConfig.PREMIUM_PRODUCT_ID,
+                    "status" to recordStatus,
+                    "store" to repository.store.key,
+                    "plan" to "three_month",
+                ),
+            )
         }
     }
 

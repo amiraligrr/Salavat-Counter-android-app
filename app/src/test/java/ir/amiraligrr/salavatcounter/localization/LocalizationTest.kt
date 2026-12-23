@@ -8,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import ir.amiraligrr.salavatcounter.R
 import ir.amiraligrr.salavatcounter.core.AppSettings
 import ir.amiraligrr.salavatcounter.core.LanguageOption
+import ir.amiraligrr.salavatcounter.core.ThemeStyle
 import ir.amiraligrr.salavatcounter.core.formatShortDate
 import ir.amiraligrr.salavatcounter.core.localizedNumber
 import java.time.LocalDate
@@ -43,6 +44,22 @@ class LocalizationTest {
     @Test
     fun `fresh installs default to persian`() {
         assertEquals(LanguageOption.PERSIAN, AppSettings().language)
+    }
+
+    @Test
+    fun `fresh installs use lucky glass theme`() {
+        assertEquals(ThemeStyle.LUCKY_GLASS, AppSettings().themeStyle)
+    }
+
+    @Test
+    fun `arion attribution wording is exact and untranslated`() {
+        assertEquals("Powered by ARION", app.getString(R.string.arion_powered_by))
+        val fa = contextFor("fa")
+        assertEquals("Powered by ARION", fa.getString(R.string.arion_powered_by))
+        assertEquals(
+            "ARION (Amiraligrr Resource & Intelligence Operations Network)",
+            app.getString(R.string.arion_acronym),
+        )
     }
 
     @Test

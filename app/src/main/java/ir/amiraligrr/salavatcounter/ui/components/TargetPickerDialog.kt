@@ -58,7 +58,7 @@ fun TargetPickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Rounded.Flag, contentDescription = null, tint = extras.gold) },
-        title = { Text(stringResource(R.string.target_title), style = MaterialTheme.typography.titleLarge) },
+        title = { Text(stringResource(R.string.target_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.fillMaxWidth()) },
         text = {
             Column {
                 Text(

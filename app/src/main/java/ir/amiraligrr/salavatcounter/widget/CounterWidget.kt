@@ -35,6 +35,8 @@ import androidx.glance.unit.ColorProvider
 import ir.amiraligrr.salavatcounter.MainActivity
 import ir.amiraligrr.salavatcounter.R
 import ir.amiraligrr.salavatcounter.SalavatApplication
+import ir.amiraligrr.salavatcounter.core.ThemeMode
+import ir.amiraligrr.salavatcounter.core.ThemeStyle
 import ir.amiraligrr.salavatcounter.core.localizedNumber
 import ir.amiraligrr.salavatcounter.core.todayEpochDay
 import ir.amiraligrr.salavatcounter.data.local.seed.DefaultDhikrs
@@ -55,8 +57,30 @@ class CounterWidget : GlanceAppWidget() {
             app.container.counterRepository.totalForDay(todayEpochDay())
         }.getOrDefault(0)
 
+        val systemDark = (context.resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val dark = when (settings.themeMode) {
+            ThemeMode.SYSTEM -> systemDark
+            ThemeMode.LIGHT -> false
+            ThemeMode.DARK -> true
+        }
+        val now = System.currentTimeMillis()
+        val royalActive = settings.premium.isActiveAt(now) || settings.royalPreviewUntil > now
+        val themeStyle = if (settings.themeStyle == ThemeStyle.ROYAL_GOLD && !royalActive) {
+            ThemeStyle.LUCKY_GLASS
+        } else {
+            settings.themeStyle
+        }
         provideContent {
-            WidgetContent(dhikr = dhikr, state = state, todayTotal = todayTotal, persian = persian)
+            WidgetContent(
+                dhikr = dhikr,
+                state = state,
+                todayTotal = todayTotal,
+                persian = persian,
+                dark = dark,
+                themeStyle = themeStyle,
+            )
         }
     }
 }
@@ -67,15 +91,42 @@ private fun WidgetContent(
     state: CounterState?,
     todayTotal: Int,
     persian: Boolean,
+    dark: Boolean,
+    themeStyle: ThemeStyle,
 ) {
     val context = LocalContext.current
-    val dark = (context.resources.configuration.uiMode and
-        android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-        android.content.res.Configuration.UI_MODE_NIGHT_YES
-    val background = if (dark) Color(0xFF0B241A) else Color(0xFF075B3D)
-    val gold = Color(0xFFD9AC52)
-    val ivory = Color(0xFFF5F0E5)
-    val muted = if (dark) Color(0xFFB8C9BF) else Color(0xFFD8E8DF)
+    val lucky = themeStyle == ThemeStyle.LUCKY_GLASS
+    val background = when {
+        lucky && dark -> Color(0xFF111424)
+        lucky -> Color(0xFFF0F2FA)
+        dark -> Color(0xFF0B241A)
+        else -> Color(0xFF075B3D)
+    }
+    val gold = when {
+        lucky && dark -> Color(0xFFA855F7)
+        lucky -> Color(0xFF8B5CF6)
+        else -> Color(0xFFD9AC52)
+    }
+    val ivory = when {
+        lucky && dark -> Color(0xFFF5F5FA)
+        lucky -> Color(0xFF181827)
+        else -> Color(0xFFF5F0E5)
+    }
+    val muted = when {
+        lucky && dark -> Color(0xFF9292AC)
+        lucky -> Color(0xFF73738A)
+        dark -> Color(0xFFB8C9BF)
+        else -> Color(0xFFD8E8DF)
+    }
+    val accentSecondary = if (lucky) {
+        if (dark) Color(0xFF00D9FF) else Color(0xFF00BFEA)
+    } else {
+        gold
+    }
+    val onGold = when {
+        lucky -> Color.White
+        else -> Color(0xFF043B2A)
+    }
     val count = state?.count ?: 0
     val target = state?.target ?: dhikr?.defaultTarget ?: 33
     val name = dhikr?.arabicName ?: context.getString(R.string.app_name)
@@ -128,7 +179,7 @@ private fun WidgetContent(
                 Text(
                     text = "+1",
                     style = TextStyle(
-                        color = ColorProvider(Color(0xFF043B2A)),
+                        color = ColorProvider(onGold),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                     ),
@@ -156,7 +207,7 @@ private fun WidgetContent(
         val progress = if (target <= 0) 0 else ((count.toFloat() / target) * 100).toInt().coerceIn(0, 100)
         Text(
             text = context.getString(R.string.counter_progress_percent, context.localizedNumber(progress)),
-            style = TextStyle(color = ColorProvider(gold), fontSize = 11.sp),
+            style = TextStyle(color = ColorProvider(accentSecondary), fontSize = 11.sp),
             maxLines = 1,
         )
         Spacer(modifier = GlanceModifier.height(4.dp))

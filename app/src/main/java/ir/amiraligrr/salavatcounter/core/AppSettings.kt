@@ -10,11 +10,11 @@ enum class LanguageOption(val tag: String?) {
 
 enum class CounterStyle { CIRCLE, TASBIH }
 
-enum class ThemeStyle { CLASSIC, ROYAL_GOLD }
+enum class ThemeStyle { LUCKY_GLASS, CLASSIC, ROYAL_GOLD }
 
 data class AppSettings(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val themeStyle: ThemeStyle = ThemeStyle.CLASSIC,
+    val themeMode: ThemeMode = ThemeMode.DARK,
+    val themeStyle: ThemeStyle = ThemeStyle.LUCKY_GLASS,
     val royalPreviewUntil: Long = 0L,
     val language: LanguageOption = LanguageOption.PERSIAN,
     val soundEnabled: Boolean = false,

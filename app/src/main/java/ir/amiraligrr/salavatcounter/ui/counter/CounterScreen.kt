@@ -75,6 +75,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -102,9 +103,11 @@ import ir.amiraligrr.salavatcounter.AppContainer
 import ir.amiraligrr.salavatcounter.R
 import ir.amiraligrr.salavatcounter.core.CounterStyle
 import ir.amiraligrr.salavatcounter.core.localizedNumber
+import ir.amiraligrr.salavatcounter.data.arion.ArionTelemetry
 import ir.amiraligrr.salavatcounter.domain.model.CounterState
 import ir.amiraligrr.salavatcounter.domain.model.Dhikr
 import ir.amiraligrr.salavatcounter.domain.model.GoalProgress
+import ir.amiraligrr.salavatcounter.ui.components.ArionAdSlot
 import ir.amiraligrr.salavatcounter.ui.components.BrandMark
 import ir.amiraligrr.salavatcounter.ui.components.ConfirmDialog
 import ir.amiraligrr.salavatcounter.ui.components.DhikrMonogram
@@ -164,7 +167,7 @@ fun CounterScreen(
         if (!state.isLoading && state.dhikr != null) {
             if (state.settings.hapticsEnabled) performCountHaptic(view)
             if (state.settings.soundEnabled) soundPlayer.play()
-            viewModel.increment()
+            viewModel.increment(if (tasbihMode) "tasbih" else "circle")
         }
     }
 
@@ -240,6 +243,11 @@ fun CounterScreen(
                                 onTarget = { showTargetDialog = true },
                                 onReset = { showResetDialog = true },
                                 onToggleMode = { manualMode = !tasbihMode },
+                            )
+                            Spacer(Modifier.height(14.dp))
+                            ArionAdSlot(
+                                placement = "home_native",
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
                     }
@@ -328,7 +336,7 @@ fun CounterScreen(
             body = stringResource(R.string.counter_reset_body),
             confirmLabel = stringResource(R.string.counter_reset_confirm),
             onConfirm = {
-                viewModel.resetSession()
+                viewModel.resetSession(if (tasbihMode) "tasbih" else "circle")
                 showResetDialog = false
             },
             onDismiss = { showResetDialog = false },
@@ -452,7 +460,22 @@ private fun CounterCircle(
                 spotColor = scheme.primary.copy(alpha = 0.28f),
             )
             .clip(CircleShape)
-            .background(scheme.surface)
+            .then(
+                if (extras.isLuckyGlass) {
+                    Modifier
+                        .background(Brush.linearGradient(listOf(extras.glassA, extras.glassB)))
+                        .background(
+                            Brush.linearGradient(
+                                colorStops = arrayOf(
+                                    0f to extras.glassHighlight,
+                                    0.4f to extras.glassHighlight.copy(alpha = 0f),
+                                ),
+                            ),
+                        )
+                } else {
+                    Modifier.background(scheme.surface)
+                },
+            )
             .clickable(
                 role = Role.Button,
                 onClickLabel = tapHint,
@@ -468,11 +491,19 @@ private fun CounterCircle(
             val radius = size.minDimension / 2f
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(
-                        scheme.surface,
-                        scheme.primaryContainer.copy(alpha = 0.45f),
-                        scheme.primary.copy(alpha = 0.12f),
-                    ),
+                    colors = if (extras.isLuckyGlass) {
+                        listOf(
+                            extras.glassHighlight.copy(alpha = 0.32f),
+                            scheme.primaryContainer.copy(alpha = 0.30f),
+                            extras.gold.copy(alpha = 0.14f),
+                        )
+                    } else {
+                        listOf(
+                            scheme.surface,
+                            scheme.primaryContainer.copy(alpha = 0.45f),
+                            scheme.primary.copy(alpha = 0.12f),
+                        )
+                    },
                     center = center,
                     radius = radius,
                 ),
@@ -485,7 +516,14 @@ private fun CounterCircle(
                 style = Stroke(width = 13.dp.toPx()),
             )
             drawArc(
-                color = extras.gold,
+                brush = if (extras.isLuckyGlass) {
+                    Brush.sweepGradient(
+                        colors = extras.progressGradient + extras.progressGradient.first(),
+                        center = center,
+                    )
+                } else {
+                    SolidColor(extras.gold)
+                },
                 startAngle = -90f,
                 sweepAngle = 360f * animatedProgress,
                 useCenter = false,
@@ -673,7 +711,11 @@ private fun TasbihCounter(
                     isActive -> extras.gold
                     isPast -> extras.gold.copy(alpha = 0.55f)
                     index == 0 -> extras.gold.copy(alpha = 0.32f)
-                    else -> if (scheme.onSurface.luminance() < 0.5f) Color(0xFF355346) else Color(0xFFF0E6D2)
+                    else -> when {
+                        extras.isLuckyGlass -> scheme.outlineVariant
+                        scheme.onSurface.luminance() < 0.5f -> Color(0xFF355346)
+                        else -> Color(0xFFF0E6D2)
+                    }
                 }
                 val r = if (index == 0) beadSize * 1.45f else beadSize
                 if (isActive) {

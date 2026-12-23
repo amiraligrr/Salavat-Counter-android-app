@@ -146,9 +146,9 @@ class UserPreferences(
         val storedLanguage = this[Keys.language]
         val storedTheme = this[Keys.theme]
         return AppSettings(
-            themeMode = runCatching { ThemeMode.valueOf(storedTheme ?: "") }.getOrDefault(ThemeMode.SYSTEM),
+            themeMode = runCatching { ThemeMode.valueOf(storedTheme ?: "") }.getOrDefault(ThemeMode.DARK),
             themeStyle = runCatching { ThemeStyle.valueOf(this[Keys.themeStyle] ?: "") }
-                .getOrDefault(ThemeStyle.CLASSIC),
+                .getOrDefault(ThemeStyle.LUCKY_GLASS),
             language = runCatching { LanguageOption.valueOf(storedLanguage ?: "") }
                 .getOrDefault(LanguageOption.PERSIAN),
             soundEnabled = this[Keys.sound] ?: false,

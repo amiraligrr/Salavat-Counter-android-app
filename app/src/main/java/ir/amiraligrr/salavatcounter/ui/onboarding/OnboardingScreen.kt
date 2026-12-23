@@ -36,16 +36,17 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -59,17 +60,27 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ir.amiraligrr.salavatcounter.AppContainer
 import ir.amiraligrr.salavatcounter.R
 import ir.amiraligrr.salavatcounter.core.LanguageOption
 import ir.amiraligrr.salavatcounter.core.ThemeMode
+import ir.amiraligrr.salavatcounter.core.findActivity
+import ir.amiraligrr.salavatcounter.data.arion.ArionTelemetry
+import ir.amiraligrr.salavatcounter.ui.arion.arionLoginErrorText
 import ir.amiraligrr.salavatcounter.ui.components.BrandMark
+import ir.amiraligrr.salavatcounter.ui.components.PrimaryCtaButton
+import ir.amiraligrr.salavatcounter.ui.components.PrimaryCtaText
+import ir.amiraligrr.salavatcounter.ui.components.SecondaryCtaButton
 import ir.amiraligrr.salavatcounter.ui.components.SalavatBackdrop
+import ir.amiraligrr.salavatcounter.ui.components.SalavatCard
 import ir.amiraligrr.salavatcounter.ui.theme.Amiri
 import ir.amiraligrr.salavatcounter.ui.theme.LocalSalavatColors
 import ir.amiraligrr.salavatcounter.ui.theme.Spacing
@@ -86,16 +97,35 @@ private val pages = listOf(
 
 @Composable
 fun OnboardingScreen(
+    container: AppContainer,
     initialLanguage: LanguageOption,
     initialTheme: ThemeMode,
     onFinished: (LanguageOption, ThemeMode) -> Unit,
 ) {
     val pagerState = rememberPagerState(pageCount = { pages.size })
     val scope = rememberCoroutineScope()
+    val activity = LocalContext.current.findActivity()
+    val accountState by container.accountRepository.state.collectAsStateWithLifecycle()
     val isLast = pagerState.currentPage == pages.lastIndex
     var selectedLanguage by rememberSaveable { mutableStateOf(initialLanguage) }
     var selectedTheme by rememberSaveable { mutableStateOf(initialTheme) }
-    val finish = { onFinished(selectedLanguage, selectedTheme) }
+    var arionRequested by rememberSaveable { mutableStateOf(false) }
+    val finish = {
+        ArionTelemetry.event(
+            "onboarding_completed",
+            mapOf(
+                "language" to selectedLanguage.name.lowercase(),
+                "theme_mode" to selectedTheme.name.lowercase(),
+            ),
+        )
+        onFinished(selectedLanguage, selectedTheme)
+    }
+    LaunchedEffect(accountState.isSignedIn, arionRequested) {
+        if (arionRequested && accountState.isSignedIn) {
+            arionRequested = false
+            finish()
+        }
+    }
 
     SalavatBackdrop {
         Column(
@@ -118,7 +148,12 @@ fun OnboardingScreen(
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = finish) {
+                TextButton(
+                    onClick = {
+                        ArionTelemetry.event("onboarding_guest_selected", mapOf("source" to "skip"))
+                        finish()
+                    },
+                ) {
                     Text(
                         text = stringResource(R.string.onboarding_skip),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -136,8 +171,18 @@ fun OnboardingScreen(
                     isActive = pagerState.currentPage == page,
                     selectedLanguage = selectedLanguage,
                     selectedTheme = selectedTheme,
-                    onLanguageSelected = { selectedLanguage = it },
-                    onThemeSelected = { selectedTheme = it },
+                    onLanguageSelected = {
+                        if (it != selectedLanguage) {
+                            selectedLanguage = it
+                            ArionTelemetry.event("onboarding_language_selected", mapOf("language" to it.name.lowercase()))
+                        }
+                    },
+                    onThemeSelected = {
+                        if (it != selectedTheme) {
+                            selectedTheme = it
+                            ArionTelemetry.event("onboarding_theme_selected", mapOf("theme_mode" to it.name.lowercase()))
+                        }
+                    },
                 )
             }
 
@@ -177,39 +222,131 @@ fun OnboardingScreen(
                 }
             }
 
-            Button(
-                onClick = {
-                    if (isLast) {
-                        finish()
-                    } else {
-                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+            if (isLast) {
+                PrimaryCtaButton(
+                    onClick = {
+                        if (accountState.isSignedIn) {
+                            finish()
+                        } else {
+                            container.accountRepository.clearError()
+                            arionRequested = true
+                            ArionTelemetry.event("onboarding_arion_login_clicked")
+                            activity?.let(container.accountRepository::login)
+                        }
+                    },
+                    modifier = Modifier.padding(horizontal = 28.dp),
+                    enabled = accountState.loginAvailable && !accountState.isBusy && activity != null,
+                    height = 56.dp,
+                    shape = RoundedCornerShape(20.dp),
+                ) {
+                    if (accountState.isBusy) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                            color = Color.White,
+                        )
+                        Spacer(Modifier.width(8.dp))
                     }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 28.dp)
-                    .height(58.dp),
-                shape = RoundedCornerShape(20.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-            ) {
+                    PrimaryCtaText(
+                        stringResource(
+                            when {
+                                accountState.isBusy -> R.string.arion_signing_in
+                                accountState.isSignedIn -> R.string.onboarding_arion_continue
+                                else -> R.string.arion_sign_in
+                            },
+                        ),
+                    )
+                }
+                if (!accountState.loginAvailable) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.arion_login_disabled),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 32.dp),
+                    )
+                } else {
+                    accountState.lastError?.let { error ->
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = arionLoginErrorText(error),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 32.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                val guestColor = if (LocalSalavatColors.current.isLuckyGlass) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.primary
+                }
+                SecondaryCtaButton(
+                    onClick = {
+                        arionRequested = false
+                        ArionTelemetry.event("onboarding_guest_selected", mapOf("source" to "button"))
+                        finish()
+                    },
+                    modifier = Modifier.padding(horizontal = 28.dp),
+                    height = 56.dp,
+                    shape = RoundedCornerShape(18.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Person,
+                        contentDescription = null,
+                        tint = guestColor,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.onboarding_guest),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = guestColor,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
                 Text(
-                    text = stringResource(
-                        if (isLast) R.string.onboarding_start else R.string.onboarding_next,
-                    ),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    text = stringResource(R.string.onboarding_arion_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 32.dp),
                 )
-                Spacer(Modifier.width(8.dp))
-                Icon(
-                    imageVector = if (isLast) Icons.Rounded.AutoAwesome else Icons.AutoMirrored.Rounded.ArrowForward,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
+            } else {
+                PrimaryCtaButton(
+                    onClick = {
+                        val next = (pagerState.currentPage + 1).coerceAtMost(pages.lastIndex)
+                        ArionTelemetry.event(
+                            "onboarding_step_viewed",
+                            mapOf("step" to next + 1, "total" to pages.size),
+                        )
+                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                    },
+                    modifier = Modifier.padding(horizontal = 28.dp),
+                    height = 58.dp,
+                    shape = RoundedCornerShape(20.dp),
+                ) {
+                    PrimaryCtaText(stringResource(R.string.onboarding_next))
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(12.dp))
         }
     }
 }
@@ -277,6 +414,7 @@ private fun OnboardingPageContent(
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(Spacing.sm))
         Text(
@@ -288,10 +426,8 @@ private fun OnboardingPageContent(
         )
         if (pageIndex == pages.lastIndex) {
             Spacer(Modifier.height(18.dp))
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, LocalSalavatColors.current.cardBorder),
+            SalavatCard(
+                contentPadding = 0.dp,
             ) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
                     Text(
@@ -407,7 +543,13 @@ private fun TasbihIllustration(pulse: Float) {
                     center.y + (radius * Math.sin(angle)).toFloat(),
                 )
                 drawCircle(
-                    color = if (index == 3) extras.gold else Color(0xFFF1E6CC),
+                    color = if (index == 3) {
+                        extras.gold
+                    } else if (extras.isLuckyGlass) {
+                        extras.glassHighlight.copy(alpha = 0.82f)
+                    } else {
+                        Color(0xFFF1E6CC)
+                    },
                     radius = if (index == 3) 10.dp.toPx() else 7.2.dp.toPx(),
                     center = beadCenter,
                 )
@@ -510,17 +652,17 @@ private fun PersonalizationIllustration() {
                 .align(Alignment.TopStart)
                 .padding(start = 10.dp, top = 18.dp)
                 .size(width = 118.dp, height = 154.dp)
-                .background(Color(0xFFFFFCF5), RoundedCornerShape(26.dp))
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(26.dp))
                 .border(1.dp, extras.gold.copy(alpha = 0.3f), RoundedCornerShape(26.dp)),
         ) {
             Column(Modifier.padding(14.dp)) {
-                Icon(Icons.Rounded.LightMode, contentDescription = null, tint = Color(0xFF9A7226))
+                Icon(Icons.Rounded.LightMode, contentDescription = null, tint = extras.goldMuted)
                 Spacer(Modifier.height(10.dp))
-                Text("Aa", style = MaterialTheme.typography.headlineMedium, color = Color(0xFF17211B))
+                Text("Aa", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text(
                     text = stringResource(R.string.settings_language_en),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF4A554D),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -529,7 +671,10 @@ private fun PersonalizationIllustration() {
                 .align(Alignment.BottomEnd)
                 .padding(end = 6.dp, bottom = 14.dp)
                 .size(width = 134.dp, height = 168.dp)
-                .background(Color(0xFF075B3D), RoundedCornerShape(28.dp))
+                .background(
+                    if (extras.isLuckyGlass) extras.heroCardGradient.last() else Color(0xFF075B3D),
+                    RoundedCornerShape(28.dp),
+                )
                 .border(1.dp, extras.gold.copy(alpha = 0.5f), RoundedCornerShape(28.dp)),
         ) {
             Column(Modifier.padding(16.dp)) {
@@ -538,7 +683,7 @@ private fun PersonalizationIllustration() {
                 Text(
                     text = stringResource(R.string.onboarding_illustration_dhikr),
                     style = MaterialTheme.typography.headlineMedium.copy(fontFamily = Amiri),
-                    color = Color(0xFFF5F0E5),
+                    color = if (extras.isLuckyGlass) Color(0xFFF5F5FA) else Color(0xFFF5F0E5),
                 )
                 Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -561,7 +706,7 @@ private fun PersonalizationIllustration() {
                         Text(
                             text = "EN",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFFF5F0E5),
+                            color = if (extras.isLuckyGlass) Color(0xFFF5F5FA) else Color(0xFFF5F0E5),
                         )
                     }
                 }

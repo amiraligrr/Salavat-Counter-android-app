@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -28,8 +30,8 @@ import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.WorkspacePremium
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,17 +61,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import ir.amiraligrr.salavatcounter.AppContainer
 import ir.amiraligrr.salavatcounter.R
 import ir.amiraligrr.salavatcounter.core.findActivity
+import ir.amiraligrr.salavatcounter.data.arion.ArionTelemetry
 import ir.amiraligrr.salavatcounter.core.formatLongDate
 import ir.amiraligrr.salavatcounter.domain.billing.StoreChannel
 import ir.amiraligrr.salavatcounter.ui.components.PageHeader
+import ir.amiraligrr.salavatcounter.ui.components.PrimaryCtaButton
+import ir.amiraligrr.salavatcounter.ui.components.PrimaryCtaText
 import ir.amiraligrr.salavatcounter.ui.components.SalavatBackdrop
 import ir.amiraligrr.salavatcounter.ui.components.SalavatCard
 import ir.amiraligrr.salavatcounter.ui.components.SectionHeader
 import ir.amiraligrr.salavatcounter.ui.components.SimpleRowDivider
-import ir.amiraligrr.salavatcounter.ui.theme.DeepEmerald
-import ir.amiraligrr.salavatcounter.ui.theme.Emerald
-import ir.amiraligrr.salavatcounter.ui.theme.Gold
-import ir.amiraligrr.salavatcounter.ui.theme.Ivory
 import ir.amiraligrr.salavatcounter.ui.theme.LocalSalavatColors
 import ir.amiraligrr.salavatcounter.ui.theme.Spacing
 import kotlinx.coroutines.launch
@@ -148,7 +149,7 @@ fun PremiumScreen(
                         stringResource(R.string.premium_comparison_themes),
                         freeIncluded = true,
                         premiumIncluded = true,
-                        freeLabel = stringResource(R.string.settings_theme_classic),
+                        freeLabel = stringResource(R.string.settings_theme_lucky_glass),
                         premiumLabel = stringResource(R.string.settings_theme_royal),
                     )
                 }
@@ -235,11 +236,14 @@ fun PremiumScreen(
                             scope.launch {
                                 watchingAd = true
                                 rewardError = false
+                                ArionTelemetry.event("rewarded_preview_started")
                                 val earned = container.adManager.showRewardedAd(context, isPremium = false)
                                 watchingAd = false
                                 if (earned) {
+                                    ArionTelemetry.event("rewarded_preview_completed")
                                     viewModel.grantRoyalPreview()
                                 } else {
+                                    ArionTelemetry.event("rewarded_preview_failed")
                                     rewardError = true
                                 }
                             }
@@ -303,31 +307,34 @@ private fun RewardedPreviewCard(
         }
         if (!previewActive) {
             Spacer(Modifier.height(12.dp))
-            Button(
+            OutlinedButton(
                 onClick = onWatch,
                 enabled = enabled && !watching,
                 modifier = Modifier.fillMaxWidth().height(48.dp),
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, extras.gold.copy(alpha = 0.38f)),
             ) {
                 if (watching) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(16.dp),
                         strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = extras.goldMuted,
                     )
                     Spacer(Modifier.width(8.dp))
                 } else {
-                    Icon(Icons.Rounded.PlayCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(
+                        Icons.Rounded.PlayCircle,
+                        contentDescription = null,
+                        tint = extras.goldMuted,
+                        modifier = Modifier.size(18.dp),
+                    )
                     Spacer(Modifier.width(6.dp))
                 }
                 Text(
                     text = stringResource(
                         if (watching) R.string.premium_reward_watching else R.string.premium_reward_cta,
                     ),
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
             if (failed) {
@@ -350,14 +357,15 @@ private fun RewardedPreviewCard(
 
 @Composable
 private fun PremiumHero(isPremium: Boolean, storeName: String, modifier: Modifier = Modifier) {
+    val extras = LocalSalavatColors.current
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(listOf(DeepEmerald, Emerald)))
+            .background(Brush.linearGradient(extras.heroCardGradient))
             .border(
                 width = 1.dp,
-                color = Gold.copy(alpha = 0.4f),
+                color = extras.heroAccent.copy(alpha = 0.4f),
                 shape = MaterialTheme.shapes.extraLarge,
             )
             .padding(22.dp),
@@ -367,14 +375,14 @@ private fun PremiumHero(isPremium: Boolean, storeName: String, modifier: Modifie
                 modifier = Modifier
                     .size(52.dp)
                     .clip(CircleShape)
-                    .background(Gold.copy(alpha = 0.18f))
-                    .border(1.dp, Gold.copy(alpha = 0.5f), CircleShape),
+                    .background(extras.heroAccent.copy(alpha = 0.18f))
+                    .border(1.dp, extras.heroAccent.copy(alpha = 0.5f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Rounded.WorkspacePremium,
                     contentDescription = null,
-                    tint = Gold,
+                    tint = extras.heroAccent,
                     modifier = Modifier.size(26.dp),
                 )
             }
@@ -382,14 +390,14 @@ private fun PremiumHero(isPremium: Boolean, storeName: String, modifier: Modifie
             Text(
                 text = stringResource(R.string.premium_top_badge),
                 style = MaterialTheme.typography.labelLarge,
-                color = Gold,
+                color = extras.heroAccent,
                 letterSpacing = 1.sp,
                 modifier = Modifier.weight(1f),
             )
             if (isPremium) {
                 Surface(
                     shape = CircleShape,
-                    color = Gold.copy(alpha = 0.16f),
+                    color = extras.heroAccent.copy(alpha = 0.16f),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -398,14 +406,14 @@ private fun PremiumHero(isPremium: Boolean, storeName: String, modifier: Modifie
                         Icon(
                             imageVector = Icons.Rounded.Star,
                             contentDescription = null,
-                            tint = Gold,
+                            tint = extras.heroAccent,
                             modifier = Modifier.size(14.dp),
                         )
                         Spacer(Modifier.width(4.dp))
                         Text(
                             text = stringResource(R.string.premium_active_title),
                             style = MaterialTheme.typography.labelSmall,
-                            color = Ivory,
+                            color = extras.onHero,
                         )
                     }
                 }
@@ -415,27 +423,28 @@ private fun PremiumHero(isPremium: Boolean, storeName: String, modifier: Modifie
         Text(
             text = stringResource(R.string.premium_headline),
             style = MaterialTheme.typography.headlineLarge,
-            color = Ivory,
+            color = extras.onHero,
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.premium_subtitle),
             style = MaterialTheme.typography.bodyMedium,
-            color = Ivory.copy(alpha = 0.72f),
+            color = extras.onHero.copy(alpha = 0.72f),
         )
         Spacer(Modifier.height(14.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 imageVector = Icons.Rounded.Lock,
                 contentDescription = null,
-                tint = Gold,
+                tint = extras.heroAccent,
                 modifier = Modifier.size(14.dp),
             )
             Spacer(Modifier.width(6.dp))
             Text(
                 text = stringResource(R.string.premium_billing_store_note, storeName),
                 style = MaterialTheme.typography.labelSmall,
-                color = Ivory.copy(alpha = 0.62f),
+                color = extras.onHero.copy(alpha = 0.62f),
             )
         }
     }
@@ -525,6 +534,7 @@ private fun PurchaseCard(
             text = stringResource(R.string.premium_cta),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
         if (state.priceLoading) {
@@ -551,35 +561,26 @@ private fun PurchaseCard(
             )
         }
         Spacer(Modifier.height(14.dp))
-        Button(
+        PrimaryCtaButton(
             onClick = onPurchase,
             enabled = state.billingConfigured && !busy && state.product != null,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-            ),
+            height = 56.dp,
+            shape = RoundedCornerShape(18.dp),
         ) {
             if (state.status == PurchaseUiStatus.PURCHASING) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(18.dp),
                     strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = Color.White,
                 )
                 Spacer(Modifier.width(8.dp))
             }
-            Text(
-                text = if (state.status == PurchaseUiStatus.PURCHASING) {
+            PrimaryCtaText(
+                if (state.status == PurchaseUiStatus.PURCHASING) {
                     stringResource(R.string.premium_processing)
                 } else {
                     stringResource(R.string.premium_cta)
                 },
-                fontWeight = FontWeight.SemiBold,
             )
         }
         if (state.status == PurchaseUiStatus.RESTORING) {
@@ -732,6 +733,7 @@ private fun ActivePremiumCard(
                     text = stringResource(R.string.premium_active_title),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
                     text = stringResource(R.string.premium_owned_via, storeName),

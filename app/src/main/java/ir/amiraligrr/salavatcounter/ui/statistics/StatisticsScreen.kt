@@ -83,10 +83,6 @@ import ir.amiraligrr.salavatcounter.ui.components.SectionHeader
 import ir.amiraligrr.salavatcounter.ui.components.SimpleRowDivider
 import ir.amiraligrr.salavatcounter.ui.components.StatTile
 import ir.amiraligrr.salavatcounter.ui.theme.Amiri
-import ir.amiraligrr.salavatcounter.ui.theme.DeepEmerald
-import ir.amiraligrr.salavatcounter.ui.theme.Emerald
-import ir.amiraligrr.salavatcounter.ui.theme.Gold
-import ir.amiraligrr.salavatcounter.ui.theme.Ivory
 import ir.amiraligrr.salavatcounter.ui.theme.LocalSalavatColors
 import ir.amiraligrr.salavatcounter.ui.theme.Spacing
 
@@ -301,10 +297,10 @@ private fun TodayHero(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(listOf(DeepEmerald, Emerald)))
+            .background(Brush.linearGradient(extras.heroCardGradient))
             .border(
                 width = 1.dp,
-                color = Gold.copy(alpha = 0.34f),
+                color = extras.heroAccent.copy(alpha = 0.38f),
                 shape = MaterialTheme.shapes.extraLarge,
             )
             .padding(20.dp),
@@ -313,13 +309,13 @@ private fun TodayHero(
             Text(
                 text = stringResource(R.string.stats_today),
                 style = MaterialTheme.typography.labelLarge,
-                color = Gold,
+                color = extras.heroAccent,
             )
             Spacer(Modifier.weight(1f))
             Text(
                 text = context.formatLongDate(snapshot.todayEpochDay),
                 style = MaterialTheme.typography.labelSmall,
-                color = Ivory.copy(alpha = 0.7f),
+                color = extras.onHero.copy(alpha = 0.7f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -329,13 +325,13 @@ private fun TodayHero(
             LargeNumberText(
                 value = snapshot.todayTotal,
                 fontSize = 60.sp,
-                color = Ivory,
+                color = extras.onHero,
             )
             Spacer(Modifier.width(10.dp))
             Text(
                 text = stringResource(R.string.stats_today_label),
                 style = MaterialTheme.typography.bodySmall,
-                color = Ivory.copy(alpha = 0.65f),
+                color = extras.onHero.copy(alpha = 0.65f),
                 modifier = Modifier.padding(bottom = 10.dp),
             )
         }
@@ -345,7 +341,7 @@ private fun TodayHero(
                 Text(
                     text = stringResource(R.string.stats_daily_goal),
                     style = MaterialTheme.typography.labelMedium,
-                    color = Ivory.copy(alpha = 0.8f),
+                    color = extras.onHero.copy(alpha = 0.8f),
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
@@ -359,7 +355,7 @@ private fun TodayHero(
                         )
                     },
                     style = MaterialTheme.typography.labelMedium,
-                    color = Gold,
+                    color = extras.heroAccent,
                 )
             }
             Spacer(Modifier.height(6.dp))
@@ -369,7 +365,7 @@ private fun TodayHero(
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(CircleShape),
-                color = Gold,
+                color = extras.heroAccent,
                 trackColor = Color.White.copy(alpha = 0.14f),
             )
         } else {
@@ -383,14 +379,14 @@ private fun TodayHero(
                 Icon(
                     imageVector = Icons.Rounded.Flag,
                     contentDescription = null,
-                    tint = Gold,
+                    tint = extras.heroAccent,
                     modifier = Modifier.size(16.dp),
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = stringResource(R.string.stats_goal_cta),
                     style = MaterialTheme.typography.labelMedium,
-                    color = Gold,
+                    color = extras.heroAccent,
                 )
             }
         }
@@ -407,7 +403,7 @@ private fun TodayHero(
                 Icon(
                     imageVector = Icons.Rounded.LocalFireDepartment,
                     contentDescription = null,
-                    tint = Gold,
+                    tint = extras.heroAccent,
                     modifier = Modifier.size(15.dp),
                 )
                 Spacer(Modifier.width(5.dp))
@@ -418,7 +414,7 @@ private fun TodayHero(
                         context.localizedNumber(snapshot.currentStreak),
                     ),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Ivory,
+                    color = extras.onHero,
                 )
             }
             if (bestDay != null) {
@@ -433,7 +429,7 @@ private fun TodayHero(
                     Icon(
                         imageVector = Icons.Rounded.EmojiEvents,
                         contentDescription = null,
-                        tint = Gold,
+                        tint = extras.heroAccent,
                         modifier = Modifier.size(15.dp),
                     )
                     Spacer(Modifier.width(5.dp))
@@ -443,7 +439,7 @@ private fun TodayHero(
                             context.localizedNumber(bestDay.count),
                         ),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Ivory,
+                        color = extras.onHero,
                     )
                 }
             }
@@ -455,7 +451,7 @@ private fun TodayHero(
                         context.localizedNumber((goal.progress * 100f).toInt().coerceIn(0, 100)),
                     ),
                     style = MaterialTheme.typography.labelLarge,
-                    color = Gold,
+                    color = extras.heroAccent,
                 )
             }
         }

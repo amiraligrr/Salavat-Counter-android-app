@@ -22,7 +22,7 @@
     <string name="onboarding_next">Next</string>
     <string name="onboarding_start">Get started</string>
     <string name="onboarding_page_one_title">A quieter way to remember</string>
-    <string name="onboarding_page_one_body">Count Salawat and daily Dhikr in a beautiful, focused space — no account, no noise, no distractions.</string>
+    <string name="onboarding_page_one_body">Count Salawat and daily Dhikr in a beautiful, focused space — no sign-up required, no noise, no distractions.</string>
     <string name="onboarding_page_two_title">See your progress grow</string>
     <string name="onboarding_page_two_body">Set daily goals, keep your streak, revisit every session, and understand your practice with clear statistics.</string>
     <string name="onboarding_page_three_title">Make it truly yours</string>
@@ -350,13 +350,25 @@
     <string name="about_version">Version</string>
     <string name="about_privacy_policy">Privacy policy</string>
     <string name="about_open_source">Open-source notices</string>
-    <string name="about_app_description">Salavat Counter is a private, offline-first dhikr companion. Counting stays on your device; no account or personal information is required.</string>
+    <string name="about_app_description">Salavat Counter is a private, offline-first dhikr companion. Counting stays on your device; signing in with ARION is optional.</string>
     <string name="about_made_with">Designed and built with care.</string>
     <string name="about_website">github.com/amiraligrr</string>
     <string name="legal_privacy_title">Privacy policy</string>
-    <string name="legal_privacy_body">Salavat Counter does not require an account and does not collect your name, phone number, email address or location.\n\nYour dhikr counts, sessions, goals and settings are stored locally on your device. Exports and backups are created only when you choose, and are saved wherever you choose.\n\nWhen store billing is enabled, purchases are processed by Myket or Cafe Bazaar. This app receives only the product and purchase status needed to unlock Premium; payment details never reach the app.\n\nThe free build uses Tapsell to display a banner away from the counter and optional rewarded videos. Tapsell may process device and advertising identifiers according to its own policy. Rewarded videos are voluntary and only grant temporary decorative previews; they never unlock Premium. Premium removes all advertising immediately.\n\nThe app does not sell personal data and does not upload your counting history.</string>
+    <string name="legal_privacy_body">Salavat Counter works offline and does not require an account. Your dhikr counts, sessions, goals and settings are stored locally on your device. Exports and backups are created only when you choose, and are saved wherever you choose.
+
+ARION integration: To record daily app opens and how features are used, this build connects to ARION (arion.amiraligrr.ir). ARION receives an anonymous installation identifier, app version, device/OS/locale metadata, app and session events, screen views, feature-use events (for example counter activity totals, selected settings, and premium purchase status without payment details) and a validated summary record of finished counting sessions. ARION does not receive your backup files or export files. These logs are used only for analytics and support of the app. The counter works fully without signing in.
+
+Login with ARION (optional): If you choose to sign in, the ARION SDK opens your browser for OAuth 2.0 Authorization Code + PKCE. Salavat Counter never sees or stores your ARION phone number or password. After sign-in the app receives only basic profile fields (such as display name and username) and links this installation to your ARION account. Tokens stay in app-private storage and are revoked when you sign out.
+
+Store purchases: When store billing is enabled, purchases are processed by Myket or Cafe Bazaar. The app receives only the product and purchase status needed to unlock Premium; payment details never reach the app.
+
+Advertising: The free build uses Tapsell for a banner away from the counter and optional rewarded videos. Tapsell may process device and advertising identifiers according to its own policy. Rewarded videos are voluntary and only grant temporary decorative previews; they never unlock Premium. Premium removes all ads immediately.
+
+The app does not sell personal data and does not upload your counting history or backup files to ARION.</string>
     <string name="legal_notices_title">Open-source notices</string>
-    <string name="legal_notices_body">Salavat Counter is built with AndroidX, Jetpack Compose, Room, DataStore, WorkManager, Navigation Compose and Jetpack Glance, licensed under the Apache License 2.0.\n\nVazirmatn and Amiri typefaces are licensed under the SIL Open Font License 1.1. Full license texts are bundled with the application.\n\nKotlin and Kotlin Coroutines are licensed under the Apache License 2.0.</string>
+    <string name="legal_notices_body">Salavat Counter is built with AndroidX, Jetpack Compose, Room, DataStore, WorkManager, Navigation Compose and Jetpack Glance, licensed under the Apache License 2.0.\n\nVazirmatn, Inter and Amiri typefaces are licensed under the SIL Open Font License 1.1. Full license texts are bundled with the application.\n\nKotlin and Kotlin Coroutines are licensed under the Apache License 2.0.
+
+Salavat Counter uses the ARION Android SDK for usage analytics and optional Login with ARION. Only a public client key is embedded; no owner credentials are included.</string>
     <string name="about_icon_content_description">Salavat Counter emblem</string>
     <string name="about_copyright">© 2026 Amiraligrr</string>
     <string name="about_contact">Questions about privacy? Reach the developer on GitHub.</string>
@@ -418,4 +430,37 @@
         <item quantity="one">%1$s consecutive day</item>
         <item quantity="other">%1$s consecutive days</item>
     </plurals>
+
+    <!-- ARION -->
+    <string name="arion_ad_suggested">ARION suggestion</string>
+    <string name="arion_ad_cta">Open</string>
+    <string name="arion_powered_by" translatable="false">Powered by ARION</string>
+    <string name="arion_acronym" translatable="false">ARION (Amiraligrr Resource &amp; Intelligence Operations Network)</string>
+    <string name="settings_arion" translatable="false">ARION</string>
+    <string name="arion_account_heading">ARION account</string>
+    <string name="arion_account_title">Sign in with ARION</string>
+    <string name="arion_account_subtitle">Optional: link your ARION account across covered apps. Counting stays private and works without signing in.</string>
+    <string name="arion_sign_in">Sign in with ARION</string>
+    <string name="arion_signing_in">Opening ARION…</string>
+    <string name="arion_account_connected">Connected to ARION</string>
+    <string name="arion_account_linked_desc">Connected to your ARION account.</string>
+    <string name="arion_panel">ARION panel</string>
+    <string name="arion_account_refresh">Refresh profile</string>
+    <string name="arion_account_logout">Sign out</string>
+    <string name="arion_avatar_content_description">ARION account avatar</string>
+    <string name="arion_user_fallback">ARION user</string>
+    <string name="arion_account_privacy_note">Login uses ARION’s secure browser flow. Your ARION password never enters this app.</string>
+    <string name="arion_login_cancelled">Sign-in was cancelled.</string>
+    <string name="arion_login_unavailable">ARION sign-in is not available right now. Check your connection and try again.</string>
+    <string name="arion_login_disabled">ARION sign-in is disabled for this app.</string>
+    <string name="arion_login_failed">Could not complete ARION sign-in. Please try again.</string>
+
+        <string name="onboarding_arion_continue">Continue with ARION</string>
+    <string name="onboarding_guest">Continue as guest</string>
+    <string name="onboarding_arion_hint">Signing in with ARION is optional. You can count privately as a guest at any time.</string>
+
+    <!-- Lucky Glass theme -->
+    <string name="settings_theme_lucky_glass">Lucky Glass</string>
+    <string name="settings_theme_lucky_glass_desc">Aurora Violet-Cyan</string>
+    <string name="intro_tagline">A quiet companion for remembrance</string>
 </resources>

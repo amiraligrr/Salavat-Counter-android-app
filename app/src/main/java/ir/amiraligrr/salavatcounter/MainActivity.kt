@@ -1,6 +1,7 @@
 package ir.amiraligrr.salavatcounter
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -9,6 +10,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.amiraligrr.arion.ARIONIdentity
 import ir.amiraligrr.salavatcounter.core.LocaleController
 import ir.amiraligrr.salavatcounter.ui.SalavatApp
 import ir.amiraligrr.salavatcounter.widget.CounterWidget
@@ -25,6 +27,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        ARIONIdentity.handleRedirect(intent)
         enableEdgeToEdge()
         val container = (application as SalavatApplication).container
         setContent {
@@ -40,6 +43,12 @@ class MainActivity : AppCompatActivity() {
                     }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        ARIONIdentity.handleRedirect(intent)
     }
 
     override fun onStop() {

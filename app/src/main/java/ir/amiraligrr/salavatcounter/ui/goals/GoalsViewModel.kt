@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ir.amiraligrr.salavatcounter.AppContainer
 import ir.amiraligrr.salavatcounter.core.todayEpochDay
+import ir.amiraligrr.salavatcounter.data.arion.ArionTelemetry
 import ir.amiraligrr.salavatcounter.domain.model.Dhikr
 import ir.amiraligrr.salavatcounter.domain.model.Goal
 import ir.amiraligrr.salavatcounter.domain.model.GoalProgress
@@ -76,6 +77,10 @@ class GoalsViewModel(private val container: AppContainer) : ViewModel() {
     fun setOverallGoal(target: Int, enabled: Boolean) {
         viewModelScope.launch {
             container.goalRepository.setOverallGoal(target, enabled)
+            ArionTelemetry.event(
+                "goal_updated",
+                mapOf("scope" to "overall", "target" to target, "enabled" to enabled),
+            )
             _saved.tryEmit(Unit)
         }
     }
@@ -88,6 +93,15 @@ class GoalsViewModel(private val container: AppContainer) : ViewModel() {
     fun setDhikrGoal(dhikr: Dhikr, target: Int, enabled: Boolean) {
         viewModelScope.launch {
             container.goalRepository.setDhikrGoal(dhikr.id, target, enabled)
+            ArionTelemetry.event(
+                "goal_updated",
+                mapOf(
+                    "scope" to "dhikr",
+                    "dhikr_id" to dhikr.id,
+                    "target" to target,
+                    "enabled" to enabled,
+                ),
+            )
             _saved.tryEmit(Unit)
         }
     }
@@ -97,11 +111,17 @@ class GoalsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun setReminderEnabled(enabled: Boolean) {
-        viewModelScope.launch { container.preferences.setReminder(enabled) }
+        viewModelScope.launch {
+            container.preferences.setReminder(enabled)
+            ArionTelemetry.event("daily_reminder_changed", mapOf("enabled" to enabled))
+        }
     }
 
     fun setReminderTime(minutes: Int) {
-        viewModelScope.launch { container.preferences.setReminderMinutes(minutes) }
+        viewModelScope.launch {
+            container.preferences.setReminderMinutes(minutes)
+            ArionTelemetry.event("daily_reminder_time_changed", mapOf("minutes" to minutes))
+        }
     }
 
     companion object {

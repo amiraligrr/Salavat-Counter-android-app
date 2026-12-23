@@ -1,25 +1,25 @@
-# Release notes — Salavat Counter 1.0.0
+# Release notes — Salavat Counter 1.1.0
 
 ## Persian
 
-### صلوات‌شمار ۱.۰.۰
+### صلوات‌شمار ۱.۱.۰ — نسخهٔ ARION و تم Lucky Glass
 
-- شمارندهٔ سریع و دقیق صلوات و اذکار، با بازگرداندن، هدف دلخواه و حالت تسبیح دیجیتال.
-- کتابخانهٔ شش ذکر سنتی و امکان ساختن، ویرایش و حذف ذکر شخصی.
-- آمار واقعی، تاریخچهٔ نشست‌ها، اهداف روزانه و یادآور اختیاری.
-- پوستهٔ روشن و تاریک، فارسی و انگلیسی کامل با تقویم جلالی و اعداد فارسی.
-- ویجت صفحهٔ خانه با شمارش مستقیم.
-- پشتیبان‌گیری و خروجی داده‌ها به‌صورت محلی و خصوصی.
-- بدون حساب کاربری؛ داده‌ها روی دستگاه شما می‌مانند.
+- **تم جدید Lucky Glass / Aurora Violet-Cyan** به‌صورت پیش‌فرض: پس‌زمینهٔ سرمه‌ای-مشکی با هاله‌های بنفش و فیروزه‌ای، سطوح شیشه‌ای مات، پالت روشن مستقل، حلقهٔ پیشرفت گرادیانی، ناوبری شیشه‌ای شناور چهار ستونی، فونت‌های Inter و وزیرمتن ExtraBold و اینتروی گرافیکی با نوار پیشرفت.
+- **اتصال کامل به ARION**: ثبت خودکار باز شدن روزانهٔ برنامه و نشست‌ها، ثبت بازدید صفحه‌ها و رویدادهای استفاده (شمارش، کتابخانهٔ ذکر، اهداف، تاریخچه، تنظیمات، خرید ویژه)، رکورد اعتبارسنجی‌شدهٔ نشست‌های شمارش و گزارش خطاهای مدیریت‌شده.
+- **Powered by ARION** در اینتروی لودینگ، تنظیمات و درباره.
+- **ورود با ARION** با OAuth 2.0 + PKCE در مرورگر داخلی برنامه؛ در آنبوردینگ می‌توانید با ARION وارد شوید یا با دکمهٔ بزرگ «ورود به‌عنوان مهمان» ادامه دهید. حالت مهمان هم کامل لاگ می‌شود.
+- **کارت حساب ARION در تنظیمات** با آواتار بارگذاری‌شدهٔ ARION، نام نمایشی، لینک پنل آریون و خروج از حساب؛ بدون نمایش شمارهٔ تلفن یا اطلاعات اضافه.
+- اصلاح برگشت ورود ARION در مرورگرهایی که لینک بازگشتی برنامه را پشتیبانی نمی‌کنند، اصلاح شکستن عنوان‌های فارسی و رفع خط جداکنندهٔ پشت ناوبری پایین.
+- نسخهٔ ۱.۱.۰ (کد ۲)؛ ۴۳ تست خودکار موفق.
 
 ## English
 
-### Salavat Counter 1.0.0
+### Salavat Counter 1.1.0 — ARION + Lucky Glass
 
-- A fast, reliable counter for Salawat and daily Dhikr, with undo, custom targets and a digital Tasbih mode.
-- Six traditional Dhikr plus create/edit/archive for personal Dhikr.
-- Real statistics, session history, daily goals and an optional quiet reminder.
-- Complete light/dark themes, Persian and English with Jalali dates and Persian numerals.
-- Home-screen widget with direct counting.
-- Private local backup and history export.
-- No account required; your data stays on your device.
+- **New default Lucky Glass / Aurora Violet-Cyan theme**: deep navy aurora dark palette, independent light palette, frosted glass surfaces, violet–cyan accents, gradient progress ring, floating 4-item glass navigation, Inter/Vazirmatn ExtraBold typography, glass-framed launch intro with gradient progress and fade/scale exit.
+- **Full ARION integration**: automatic daily app opens and session lifecycle logs, screen views and feature-usage events (counter, dhikr library, goals, history, settings, premium), validated counter-session records and handled error reports.
+- **Powered by ARION** on the loading intro, Settings and About.
+- **Login with ARION** via OAuth 2.0 + PKCE in an in-app browser. Onboarding lets you sign in with ARION or use the prominent **Continue as guest** button; guest usage is fully logged too.
+- **Settings ARION account card** with the loaded ARION avatar, display name, ARION panel link and sign-out; no phone number or extra personal data.
+- Fixed ARION login return on browsers that ignore custom-scheme redirects, fixed Persian heading wrapping, and removed the bottom-navigation background seam.
+- Version 1.1.0 (versionCode 2); 43 automated tests passing.

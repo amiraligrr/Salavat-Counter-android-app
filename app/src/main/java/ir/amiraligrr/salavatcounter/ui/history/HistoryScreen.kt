@@ -76,7 +76,7 @@ import ir.amiraligrr.salavatcounter.ui.theme.Spacing
 @Composable
 fun HistoryScreen(
     container: AppContainer,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)? = null,
     onGoToCounter: () -> Unit,
 ) {
     val viewModel: HistoryViewModel = viewModel(factory = HistoryViewModel.factory(container))

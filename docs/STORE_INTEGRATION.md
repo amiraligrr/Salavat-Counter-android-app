@@ -136,4 +136,4 @@ The public app key/zone IDs live in `gradle.properties` as ad identifiers (they 
 - [ ] Create a private release keystore and build signed release APKs/AABs.
 - [ ] Test fresh install, upgrade, backup/restore and process death on API 26, 30, 33+.
 - [ ] Verify the Persian RTL and English LTR store screenshots.
-- [ ] Publish version 1.0.0.
+- [ ] Publish version 1.1.0 (versionCode 2).

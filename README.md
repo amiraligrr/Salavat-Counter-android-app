@@ -6,7 +6,7 @@
 
 Founded by **Amiraligrr**, for everyone, everywhere.
 
-`Kotlin` · `Jetpack Compose` · `Material 3` · `Room` · `DataStore` · `Glance` · `RTL` · `Offline-first`
+`Kotlin` · `Jetpack Compose` · `Material 3` · `Room` · `DataStore` · `Glance` · `ARION` · `RTL` · `Offline-first`
 
 </div>
 
@@ -16,7 +16,7 @@ Founded by **Amiraligrr**, for everyone, everywhere.
 
 Salavat Counter is a premium Islamic counting app for Android. It focuses on one thing done exceptionally well: a fast, beautiful and dependable counting experience. Around it sits a complete personal practice toolkit — a bilingual Dhikr library, daily goals, session history, real statistics and a home-screen widget.
 
-Everything personal stays on the device. There is no account, no sign-in, no tracking profile and no cloud dependency. The app is fully usable without a network connection.
+Your counting data stays on the device, and the counter works fully offline. Signing in with ARION is optional — guests get the full counting experience while anonymous app-open and feature-usage events are logged to ARION for analytics. Login with ARION adds a linked account, avatar and a direct link to the ARION panel across ARION-covered apps.
 
 ### Highlights
 
@@ -28,9 +28,10 @@ Everything personal stays on the device. There is no account, no sign-in, no tra
 - **Sessions & history** — finish a session to archive its count, target, completion state, start/end time and duration; filter, sort, inspect and delete records.
 - **Daily goals & reminders** — an overall goal plus per-Dhikr goals, a streak summary, and a single optional quiet daily reminder.
 - **Bilingual by design** — complete Persian and English resources, RTL/LTR layouts, Persian digits and Jalali dates in Persian, Gregorian dates in English.
-- **Two real themes** — hand-tuned light and dark emerald palettes plus system following. The dark theme is designed as its own palette, not an inversion.
+- **Lucky Glass / Aurora Violet-Cyan** — the default theme with frosted glass cards, deep navy aurora dark palette, independent airy light palette, violet–cyan accents, a glass-framed launch intro, floating 4-item glass navigation, gradient primary CTA with sheen and subtle motion. Classic emerald and premium Royal Gold remain available in Settings.
 - **Home-screen widget** — Glance widget with Dhikr, current count, target, today's total, progress and a real `+1` action.
-- **Private by default** — no analytics, no account, no unnecessary permissions. Manual JSON backup and CSV history export via Android's document picker.
+- **ARION-connected** — official ARION SDK adds automatic daily app-open/session logs, screen and feature-usage events, schema-validated counter-session records, "Powered by ARION" branding on the intro/Settings/About, and optional Login with ARION (OAuth 2.0 + PKCE S256) with loaded avatar, ARION panel link and sign-out. ARION is displayed with its expansion: **ARION (Amiraligrr Resource & Intelligence Operations Network)**. Guest onboarding is always available and still logged.
+- **Private by default** — counting data remains local; no unnecessary permissions. Manual JSON backup and CSV history export via Android's document picker. ARION analytics never receives backup files, payment details or ARION passwords.
 - **Freemium architecture** — one app per store; Premium is an in-app purchase inside the installed app, never a second APK. A real `Royal Gold` premium theme is gated by verified entitlement, and a voluntary rewarded video can grant a 24-hour theme preview.
 - **Respectful monetization** — a standard Tapsell banner lives only away from the counting surface; optional rewarded videos never gate essential features and never unlock Premium.
 
@@ -67,7 +68,8 @@ Raw **1080×1920 (9:16)** store-ready screenshots are kept in [`screenshots/9x16
 | Reminders | WorkManager |
 | Build | Gradle Kotlin DSL, version catalog, two store flavors |
 | Min / target SDK | 26 / 36 (compile 36) |
-| Fonts | Bundled Vazirmatn and Amiri (SIL OFL 1.1) |
+| Fonts | Bundled Vazirmatn (incl. ExtraBold), Inter and Amiri (SIL OFL 1.1) |
+| Analytics & identity | ARION Android SDK 1.0.0 (analytics, records, remote config, branding, error reports, Login with ARION) |
 
 ### Dependency injection
 
@@ -82,6 +84,7 @@ app/src/main/java/ir/amiraligrr/salavatcounter/
 │   ├── local/         Room database, DAOs, entities, default Dhikr seed
 │   ├── preferences/   DataStore-backed user settings and premium entitlement
 │   ├── repository/    counters, Dhikr, statistics, goals, backup, premium
+│   ├── arion/         ARION telemetry wrapper and Login with ARION account repository
 │   ├── billing/       store-provider boundaries (Myket / Cafe Bazaar)
 │   └── ads/           Tapsell banner/rewarded providers and Premium gating policy
 ├── domain/
@@ -89,8 +92,9 @@ app/src/main/java/ir/amiraligrr/salavatcounter/
 │   └── billing/       billing contracts, purchase outcomes and verification types
 ├── notifications/     channels, counter notification, daily WorkManager reminder
 ├── widget/            Glance widget and its real increment action
-└── ui/                design system, onboarding, counter, library, statistics,
-                       history, goals, settings, premium, about, legal, navigation
+└── ui/                Lucky Glass design system + glass components/CTA, ARION account
+                       card & WebView OAuth browser, onboarding, counter, library,
+                       statistics, history, goals, settings, premium, about, legal, navigation
 ```
 
 More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
@@ -151,6 +155,9 @@ SALAVAT_BAZAAR_PUBLIC_KEY=
 TAPSELL_APP_KEY=...
 TAPSELL_BANNER_ZONE_ID=...
 TAPSELL_REWARDED_ZONE_ID=...
+# ARION public Android client key + API base (safe to embed; never an owner secret)
+ARION_API_KEY=arion_pk_...
+ARION_BASE_URL=https://arion.amiraligrr.ir/api/v1
 ```
 
 The values become `BuildConfig` fields per flavor. `STORE` is set to `myket` or `bazaar` by the product flavor. Myket in-app billing is integrated for the three-month product `permium`; the price is always read from Myket. Bazaar remains an explicit integration boundary until its product key is supplied. See [`docs/STORE_INTEGRATION.md`](docs/STORE_INTEGRATION.md).
@@ -162,17 +169,21 @@ The values become `BuildConfig` fields per flavor. `STORE` is set to `myket` or 
 ./gradlew :app:assembleMyketDebug :app:assembleBazaarDebug
 ```
 
-Latest executed result: **41 tests, 0 failures, 0 skipped**. Both debug variants and the signed Myket release have been built.
+Latest executed result: **43 tests, 0 failures, 0 skipped**. Both debug variants and the signed Myket release have been built.
 
-Coverage includes counter semantics, undo/reset/target crosses, rapid concurrent increments, Room CRUD, file persistence, database reopen, goal persistence, daily/weekly/streak calculations, Jalali conversion, Persian/Arabic digit parsing, localization/RTL resources, premium purchase outcomes, verification-before-entitlement and ad suppression for Premium.
+Coverage includes counter semantics, undo/reset/target crosses, rapid concurrent increments, Room CRUD, file persistence, database reopen, goal persistence, daily/weekly/streak calculations, Jalali conversion, Persian/Arabic digit parsing, localization/RTL resources, Persian-first/ Lucky Glass defaults, ARION attribution wording, premium purchase outcomes, verification-before-entitlement and ad suppression for Premium.
 
 See [`docs/TESTING.md`](docs/TESTING.md) for the exact tested surface and the remaining device QA checklist.
 
 ## Privacy
 
-No account. No personal identifiers. Counting data stays in the local Room database. The app only accesses exported files through Android's Storage Access Framework when the user explicitly chooses export or restore.
+No account is required. Counting data stays in the local Room database. The app only accesses exported files through Android's Storage Access Framework when the user explicitly chooses export or restore.
+
+ARION integration logs daily app opens, sessions, screen views, feature-usage events and validated counter-session/purchase summaries to `arion.amiraligrr.ir`. Events carry an anonymous installation ID, app/device metadata and app state (language, theme, premium, guest/arion mode); backups, export files, payment details, purchase tokens and ARION passwords are never sent. Signing in with ARION is optional and uses OAuth 2.0 Authorization Code + PKCE S256; guest mode remains fully usable and is logged with `account_mode = guest`.
 
 Advertising is handled through Tapsell: a banner appears only away from the counter and only while Premium is inactive; optional rewarded videos grant a temporary Royal Gold preview, never Premium. Premium suppresses all ad calls immediately. Store billing, when enabled, is processed by Myket or Cafe Bazaar, and only the verified product/entitlement state is retained.
+
+Full policy: [`docs/PRIVACY.md`](docs/PRIVACY.md); ARION details: [`docs/ARION_INTEGRATION.md`](docs/ARION_INTEGRATION.md).
 
 Full policy draft: [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
@@ -180,15 +191,16 @@ Full policy draft: [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
 The original supplied artwork is preserved as [`Icon.png`](Icon.png). Launcher and in-app assets are derived from it at build time for each density, including adaptive-icon foreground/background layers. The emerald `#075B3D`, deep emerald `#043B2A`, gold `#D9AC52` and ivory `#F5F0E5` palette follows the artwork.
 
-Tagline in the About screen:
-
-> **Founded by [Amiraligrr](https://github.com/amiraligrr), for everyone, everywhere.**
+Attribution in the app follows the ARION branding contract: exact **Powered by ARION** plus **ARION (Amiraligrr Resource & Intelligence Operations Network)**, with no extra founder/made-by lines in the connected UI.
 
 ## Current integration status
 
 | Item | Status |
 |---|---|
 | Offline counting, library, stats, history, goals, themes, languages | Implemented and exercised |
+| Lucky Glass / Aurora Violet-Cyan theme | Default in dark/light with glass surfaces, aurora backdrop, 4-item floating glass nav, Inter/Vazirmatn ExtraBold, intro and motion; Classic and Royal Gold remain selectable |
+| ARION connection | Connected with SDK 1.0.0; analytics, records, remote config, branding and error reports verified; events/records logged; `Powered by ARION` on intro, Settings and About |
+| Login with ARION | OAuth 2.0 + PKCE S256 via in-app WebView browser with redirect forwarding; onboarding login/guest, Settings account card with loaded avatar, refresh and logout; live login succeeded on Genymotion |
 | Glance widget + increment action | Implemented |
 | Local notifications + WorkManager reminder scheduling | Implemented |
 | Premium entitlement → verified purchases only | Implemented at repository layer; Myket purchase verification, 90-day expiry and restore/repurchase logic are attached |
@@ -202,6 +214,7 @@ This repository does **not** fabricate a successful purchase, a price, an advert
 
 ## Credits
 
-- Fonts: [Vazirmatn](https://github.com/rastikerdar/vazirmatn) and [Amiri](https://github.com/aliftype/amiri), SIL Open Font License 1.1. Full texts are bundled under `app/src/main/assets/licenses/`.
+- Fonts: [Vazirmatn](https://github.com/rastikerdar/vazirmatn), [Inter](https://rsms.me/inter/) and [Amiri](https://github.com/aliftype/amiri), SIL Open Font License 1.1. Full texts are bundled under `app/src/main/assets/licenses/`.
+- ARION Android SDK 1.0.0: public client key only; integrated under [`docs/ARION_INTEGRATION.md`](docs/ARION_INTEGRATION.md).
 - AndroidX / Jetpack libraries: Apache License 2.0.
 - Application code and branding: © 2026 Amiraligrr. Third-party components retain their respective licences.

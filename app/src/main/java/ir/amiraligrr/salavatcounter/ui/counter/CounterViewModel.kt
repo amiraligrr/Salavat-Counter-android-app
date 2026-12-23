@@ -9,6 +9,7 @@ import ir.amiraligrr.salavatcounter.AppContainer
 import ir.amiraligrr.salavatcounter.core.AppSettings
 import ir.amiraligrr.salavatcounter.core.isPersianUi
 import ir.amiraligrr.salavatcounter.core.todayEpochDay
+import ir.amiraligrr.salavatcounter.data.arion.ArionTelemetry
 import ir.amiraligrr.salavatcounter.domain.model.CounterState
 import ir.amiraligrr.salavatcounter.domain.model.Dhikr
 import ir.amiraligrr.salavatcounter.domain.model.Goal
@@ -132,7 +133,7 @@ class CounterViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun increment() {
+    fun increment(mode: String = "circle") {
         val current = localCounter.value ?: return
         val now = System.currentTimeMillis()
         val day = todayEpochDay()
@@ -144,6 +145,16 @@ class CounterViewModel(private val container: AppContainer) : ViewModel() {
             targetReachedAt = current.targetReachedAt,
         )
         localCounter.value = updated
+        ArionTelemetry.event(
+            "counter_increment",
+            mapOf(
+                "dhikr_id" to current.dhikrId,
+                "count" to updated.count,
+                "target" to current.target,
+                "mode" to mode,
+                "source" to "app",
+            ),
+        )
         viewModelScope.launch(Dispatchers.IO) {
             writeMutex.withLock {
                 val result = container.counterRepository.increment(
@@ -152,6 +163,15 @@ class CounterViewModel(private val container: AppContainer) : ViewModel() {
                     epochDay = day,
                 )
                 if (result.justReachedTarget) {
+                    ArionTelemetry.event(
+                        "counter_target_reached",
+                        mapOf(
+                            "dhikr_id" to current.dhikrId,
+                            "target" to result.target,
+                            "count" to result.count,
+                            "mode" to mode,
+                        ),
+                    )
                     val dhikr = uiState.value.dhikr
                     val persian = container.appContextProvider.isPersianUi()
                     container.notificationHelper.showTargetCompleted(
@@ -177,6 +197,10 @@ class CounterViewModel(private val container: AppContainer) : ViewModel() {
             lastUpdatedAt = now,
             targetReachedAt = if (newCount < current.target) null else current.targetReachedAt,
         )
+        ArionTelemetry.event(
+            "counter_undo",
+            mapOf("dhikr_id" to current.dhikrId, "count" to newCount, "target" to current.target),
+        )
         viewModelScope.launch(Dispatchers.IO) {
             writeMutex.withLock {
                 container.counterRepository.undo(current.dhikrId, now)
@@ -185,9 +209,14 @@ class CounterViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun resetSession() {
+    fun resetSession(mode: String = "circle") {
         val current = localCounter.value ?: return
         val now = System.currentTimeMillis()
+        val enriched = uiState.value
+        val dhikr = enriched.dhikr
+        val persian = container.appContextProvider.isPersianUi()
+        val completed = current.target > 0 && current.count >= current.target
+        val durationMs = (now - current.startedAt).coerceAtLeast(0L).coerceAtMost(86_400_000L)
         localCounter.value = current.copy(
             count = 0,
             startedAt = now,
@@ -195,6 +224,32 @@ class CounterViewModel(private val container: AppContainer) : ViewModel() {
             lastIncrementEpochDay = null,
             targetReachedAt = null,
         )
+        ArionTelemetry.event(
+            "counter_session_reset",
+            mapOf(
+                "dhikr_id" to current.dhikrId,
+                "count" to current.count,
+                "target" to current.target,
+                "completed" to completed,
+                "mode" to mode,
+                "duration_ms" to durationMs,
+            ),
+        )
+        if (current.count > 0) {
+            ArionTelemetry.record(
+                "counter_session",
+                mapOf(
+                    "dhikr_id" to current.dhikrId,
+                    "dhikr_name" to (dhikr?.localizedName(persian)?.takeIf { it.isNotBlank() } ?: "Dhikr"),
+                    "count" to current.count,
+                    "target" to current.target.coerceAtLeast(1),
+                    "completed" to completed,
+                    "mode" to mode,
+                    "duration_ms" to durationMs.toInt(),
+                    "source" to "app",
+                ),
+            )
+        }
         viewModelScope.launch(Dispatchers.IO) {
             writeMutex.withLock {
                 container.counterRepository.resetSession(current.dhikrId, now)
@@ -209,6 +264,10 @@ class CounterViewModel(private val container: AppContainer) : ViewModel() {
         val safe = target.coerceIn(1, 1_000_000)
         val now = System.currentTimeMillis()
         localCounter.value = current.copy(target = safe)
+        ArionTelemetry.event(
+            "target_changed",
+            mapOf("dhikr_id" to current.dhikrId, "target" to safe, "source" to "counter"),
+        )
         viewModelScope.launch(Dispatchers.IO) {
             writeMutex.withLock {
                 container.counterRepository.setTarget(current.dhikrId, safe, now)

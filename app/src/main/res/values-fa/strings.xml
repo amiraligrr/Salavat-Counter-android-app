@@ -22,7 +22,7 @@
     <string name="onboarding_next">بعدی</string>
     <string name="onboarding_start">شروع می‌کنم</string>
     <string name="onboarding_page_one_title">یادِ آرام‌تر</string>
-    <string name="onboarding_page_one_body">صلوات و ذکر روزانه را در فضایی زیبا و آرام بشمار؛ بدون حساب کاربری، بدون شلوغی و بدون حواس‌پرتی.</string>
+    <string name="onboarding_page_one_body">صلوات و ذکر روزانه را در فضایی زیبا و آرام بشمارید — بدون نیاز به ثبت‌نام، بدون شلوغی و بدون حواس‌پرتی.</string>
     <string name="onboarding_page_two_title">پیشرفتت را ببین</string>
     <string name="onboarding_page_two_body">هدف روزانه بگذار، پیوستگی‌ات را نگه دار، نشست‌ها را مرور کن و با آمار روشن، مسیرت را ببین.</string>
     <string name="onboarding_page_three_title">مالِ خودت کن</string>
@@ -350,13 +350,25 @@
     <string name="about_version">نسخه</string>
     <string name="about_privacy_policy">سیاست حریم خصوصی</string>
     <string name="about_open_source">مجوزهای متن‌باز</string>
-    <string name="about_app_description">صلوات‌شمار همراهی خصوصی و آفلاین برای ذکر است. شمارش شما روی دستگاه می‌ماند؛ بدون حساب کاربری و بدون اطلاعات شخصی.</string>
+    <string name="about_app_description">صلوات‌شمار همراهی خصوصی و آفلاین برای ذکر است. شمارش شما روی دستگاه می‌ماند؛ ورود با ARION اختیاری است.</string>
     <string name="about_made_with">با دقت طراحی و ساخته شده است.</string>
     <string name="about_website">github.com/amiraligrr</string>
     <string name="legal_privacy_title">سیاست حریم خصوصی</string>
-    <string name="legal_privacy_body">صلوات‌شمار به حساب کاربری نیاز ندارد و نام، شمارهٔ تلفن، ایمیل یا موقعیت مکانی شما را جمع‌آوری نمی‌کند.\n\nشمارش‌ها، نشست‌ها، اهداف و تنظیمات شما فقط روی دستگاهتان ذخیره می‌شوند. خروجی و پشتیبان تنها با انتخاب شما ساخته و در همان جایی که بخواهید ذخیره می‌شود.\n\nوقتی پرداخت فروشگاهی فعال باشد، خریدها توسط مایکت یا کافه‌بازار پردازش می‌شوند. این برنامه تنها شناسهٔ محصول و وضعیت خرید لازم برای فعال‌سازی نسخهٔ ویژه را دریافت می‌کند؛ اطلاعات پرداخت هرگز به برنامه نمی‌رسد.\n\nنسخهٔ رایگان برای نمایش یک بنر دور از شمارنده و ویدیوهای جایزه‌ای اختیاری از تپسل استفاده می‌کند. تپسل ممکن است شناسه‌های دستگاه و تبلیغات را طبق سیاست خود پردازش کند. ویدیوهای جایزه‌ای اختیاری‌اند و فقط پیش‌نمایش موقت پوسته می‌دهند؛ هرگز نسخهٔ ویژه را فعال نمی‌کنند. نسخهٔ ویژه همهٔ تبلیغات را فوراً حذف می‌کند.\n\nبرنامه داده‌های شخصی را نمی‌فروشد و تاریخچهٔ شمارش شما را بارگذاری نمی‌کند.</string>
+    <string name="legal_privacy_body">صلوات‌شمار آفلاین کار می‌کند و به حساب کاربری نیاز ندارد. شمارش‌ها، نشست‌ها، اهداف و تنظیمات شما فقط روی دستگاهتان ذخیره می‌شوند. خروجی و پشتیبان تنها با انتخاب شما ساخته و در همان جایی که بخواهید ذخیره می‌شود.
+
+اتصال ARION: برای ثبت باز شدن روزانهٔ برنامه و نحوهٔ استفاده از امکانات، این نسخه به ARION (arion.amiraligrr.ir) متصل می‌شود. ARION شناسهٔ ناشناس نصب، نسخهٔ برنامه، اطلاعات دستگاه/سیستم‌عامل/زبان، رویدادهای برنامه و نشست، بازدید صفحه‌ها، رویدادهای استفاده از امکانات (مثل مجموع شمارش، تنظیمات انتخاب‌شده و وضعیت خرید ویژه بدون اطلاعات پرداخت) و یک رکورد خلاصهٔ اعتبارسنجی‌شده از نشست‌های تمام‌شدهٔ شمارش را دریافت می‌کند. ARION به فایل‌های پشتیبان یا خروجی شما دسترسی ندارد. این گزارش‌ها فقط برای تحلیل استفاده و پشتیبانی برنامه به کار می‌روند. شمارنده بدون ورود هم کاملاً کار می‌کند.
+
+ورود با ARION (اختیاری): اگر ورود را انتخاب کنید، SDK رسمی ARION مرورگر را برای OAuth 2.0 Authorization Code + PKCE باز می‌کند. صلوات‌شمار هرگز شمارهٔ تلفن یا رمز عبور ARION شما را نمی‌بیند و ذخیره نمی‌کند. پس از ورود، برنامه فقط اطلاعات پایهٔ نمایه (مانند نام نمایشی و نام کاربری) را دریافت می‌کند و این نصب را به حساب ARION شما متصل می‌کند. توکن‌ها در حافظهٔ خصوصی برنامه می‌مانند و هنگام خروج باطل می‌شوند.
+
+خرید فروشگاهی: وقتی پرداخت فروشگاهی فعال باشد، خریدها توسط مایکت یا کافه‌بازار پردازش می‌شوند. برنامه فقط شناسهٔ محصول و وضعیت خرید لازم برای فعال‌سازی نسخهٔ ویژه را دریافت می‌کند؛ اطلاعات پرداخت هرگز به برنامه نمی‌رسد.
+
+تبلیغات: نسخهٔ رایگان برای نمایش یک بنر دور از شمارنده و ویدیوهای جایزه‌ای اختیاری از تپسل استفاده می‌کند. تپسل ممکن است شناسه‌های دستگاه و تبلیغات را طبق سیاست خود پردازش کند. ویدیوهای جایزه‌ای اختیاری‌اند و فقط پیش‌نمایش موقت پوسته می‌دهند؛ هرگز نسخهٔ ویژه را فعال نمی‌کنند. نسخهٔ ویژه همهٔ تبلیغات را فوراً حذف می‌کند.
+
+برنامه داده‌های شخصی را نمی‌فروشد و تاریخچهٔ شمارش یا فایل‌های پشتیبان شما را به ARION بارگذاری نمی‌کند.</string>
     <string name="legal_notices_title">مجوزهای متن‌باز</string>
-    <string name="legal_notices_body">صلوات‌شمار با AndroidX، Jetpack Compose، Room، DataStore، WorkManager، Navigation Compose و Jetpack Glance ساخته شده است که تحت مجوز Apache License 2.0 منتشر شده‌اند.\n\nقلم‌های وزیرمتن و امیری تحت مجوز SIL Open Font License 1.1 منتشر شده‌اند. متن کامل مجوزها همراه برنامه ارائه شده است.\n\nKotlin و Kotlin Coroutines تحت مجوز Apache License 2.0 هستند.</string>
+    <string name="legal_notices_body">صلوات‌شمار با AndroidX، Jetpack Compose، Room، DataStore، WorkManager، Navigation Compose و Jetpack Glance ساخته شده است که تحت مجوز Apache License 2.0 منتشر شده‌اند.\n\nقلم‌های وزیرمتن، Inter و امیری تحت مجوز SIL Open Font License 1.1 منتشر شده‌اند. متن کامل مجوزها همراه برنامه ارائه شده است.\n\nKotlin و Kotlin Coroutines تحت مجوز Apache License 2.0 هستند.
+
+صلوات‌شمار از SDK اندروید ARION برای تحلیل استفاده و ورود اختیاری با ARION استفاده می‌کند. فقط کلید عمومی برنامه در آن قرار دارد و هیچ اطلاعات ورود مالک وجود ندارد.</string>
     <string name="about_icon_content_description">نشان صلوات‌شمار</string>
     <string name="about_copyright">© ۲۰۲۶ Amiraligrr</string>
     <string name="about_contact">دربارهٔ حریم خصوصی سؤالی دارید؟ در گیت‌هاب با سازنده در ارتباط باشید.</string>
@@ -418,4 +430,34 @@
         <item quantity="one">%1$s روز پیاپی</item>
         <item quantity="other">%1$s روز پیاپی</item>
     </plurals>
+
+    <!-- ARION -->
+    <string name="arion_account_heading">حساب ARION</string>
+    <string name="arion_account_title">ورود با ARION</string>
+    <string name="arion_account_subtitle">اختیاری: حساب ARION خود را به برنامه‌های تحت پوشش متصل کنید. شمارش خصوصی می‌ماند و بدون ورود هم کار می‌کند.</string>
+    <string name="arion_sign_in">ورود با ARION</string>
+    <string name="arion_signing_in">در حال باز کردن ARION…</string>
+    <string name="arion_account_connected">متصل به ARION</string>
+    <string name="arion_account_linked_desc">به حساب ARION متصل است.</string>
+    <string name="arion_panel">پنل آریون</string>
+    <string name="arion_account_refresh">به‌روزرسانی نمایه</string>
+    <string name="arion_account_logout">خروج از حساب</string>
+    <string name="arion_avatar_content_description">تصویر حساب ARION</string>
+    <string name="arion_user_fallback">کاربر ARION</string>
+    <string name="arion_account_privacy_note">ورود از مسیر امن مرورگر ARION انجام می‌شود. رمز عبور ARION هرگز وارد این برنامه نمی‌شود.</string>
+    <string name="arion_login_cancelled">ورود لغو شد.</string>
+    <string name="arion_login_unavailable">ورود با ARION در حال حاضر در دسترس نیست. اتصال خود را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="arion_login_disabled">ورود با ARION برای این برنامه غیرفعال است.</string>
+    <string name="arion_login_failed">ورود با ARION کامل نشد. لطفاً دوباره تلاش کنید.</string>
+
+        <string name="onboarding_arion_continue">ادامه با ARION</string>
+    <string name="onboarding_guest">ورود به‌عنوان مهمان</string>
+    <string name="onboarding_arion_hint">ورود با ARION اختیاری است. می‌توانید بدون حساب و به‌صورت مهمان بشمارید.</string>
+
+    <!-- Lucky Glass theme -->
+    <string name="settings_theme_lucky_glass">Lucky Glass</string>
+    <string name="settings_theme_lucky_glass_desc">Aurora Violet-Cyan</string>
+    <string name="intro_tagline">همراهی آرام برای ذکر و صلوات</string>
+    <string name="arion_ad_suggested">پیشنهاد ARION</string>
+    <string name="arion_ad_cta">مشاهده</string>
 </resources>

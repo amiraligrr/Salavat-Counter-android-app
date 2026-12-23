@@ -10,7 +10,7 @@ UI (Compose) ── ViewModel (StateFlow) ── Repository ── Room / DataSt
      └── pure formatting ─┴── pure statistics / date rules
 ```
 
-The app is offline-first. No feature requires a network connection. Store billing and advertising are optional boundaries; when they are not configured they explicitly report that they are unavailable and the rest of the app remains fully usable.
+The app is offline-first. Counting, history, goals and statistics never require a network connection. ARION analytics queues events locally and Login with ARION is optional; the app remains fully usable as a guest or offline. Store billing and advertising are optional boundaries that report unavailability cleanly when unconfigured.
 
 ## Threading
 
@@ -53,6 +53,22 @@ Theme, language, sound/haptics/animations, counter style, default target, select
 
 The widget action uses the same repository transaction, so widget taps and in-app taps share one data source.
 
+## ARION integration
+
+```
+SalavatApplication → ARION.initialize (public client key, base URL)
+AppContainer → ArionAccountRepository (OAuth PKCE state, avatar/profile state)
+UI → ArionTelemetry → ARION SDK (events + records + errors, offline SQLite queue)
+MainActivity/ArionWebAuthActivity → ARIONIdentity.handleRedirect(intent)
+```
+
+- `ArionTelemetry` is a defensive fire-and-forget wrapper; failures never affect the counter.
+- Every event merges app context (`language`, `theme_mode`, `theme_style`, `premium`, `signed_in`, `account_mode`, `app_version`).
+- `ArionAccountRepository` owns Login with ARION via `loginWithLauncher` and `ArionWebAuthActivity`; the WebView forwards the custom-scheme redirect to `MainActivity`, and `onCreate`/`onNewIntent` call `ARIONIdentity.handleRedirect`.
+- The SDK automatically records `app_open`, `session_start`, `session_end` and `app_close`; no manual duplicate app-open is sent.
+- Dynamic records are schema-validated: `counter_session` on finishing a non-empty session and `premium_purchase` on verified store outcomes. Purchase tokens and personal data are never put in event properties or records.
+- The public client key lives in `gradle.properties`/`BuildConfig`; owner credentials, cookies and OAuth secrets are never in the repo or APK.
+
 ## Statistics
 
 `StatisticsSnapshot` contains only real aggregated daily data. Pure functions calculate current and longest streak, active days, best day and period totals. Per-Dhikr totals are grouped from daily rows; sessions provide the history count.
@@ -73,7 +89,7 @@ PremiumScreen → PremiumViewModel → PremiumRepository → PremiumBillingProvi
 - Restore re-queries/verifies store purchases.
 - `refreshEntitlement()` does not revoke an existing verified entitlement merely because the device is offline.
 - Billing secrets must stay server-side or in local Gradle properties; none are committed.
-- The `Royal Gold` visual palette is selected only when the verified entitlement is active; otherwise the app falls back to the Classic palette.
+- The `Royal Gold` visual palette is selected only when the verified entitlement (or rewarded preview) is active; otherwise the app falls back to Lucky Glass.
 
 ## Advertising
 
@@ -95,6 +111,8 @@ Tapsell SDK imports remain inside `data/ads`; the UI receives only a banner view
 
 - `values/strings.xml` is English; `values-fa/strings.xml` is a complete Persian translation.
 - Persian month names live in string arrays; the user-facing layout direction follows the selected locale automatically.
-- Language selection is persisted in DataStore and applied through `AppCompatDelegate` (with AppCompat's locale auto-store service enabled for older APIs).
-- The theme is a custom Material 3 emerald/gold/ivory palette. Dark mode uses its own deep-emerald surfaces and adjusted gold tones instead of inverting the light palette.
-- Typography is bundled Vazirmatn for UI and Amiri for Arabic Dhikr calligraphy.
+- Language selection is persisted in DataStore and applied synchronously through a wrapped configuration context (`LocaleController`), defaulting fresh installs to Persian. An explicit system choice follows device locale.
+- **Lucky Glass / Aurora Violet-Cyan** is the default theme style: deep navy aurora dark palette, independent light palette, layered glass surfaces, floating 4-item glass navigation, animated orbs respecting reduced motion, and gradient CTA/progress accents.
+- Classic emerald/gold and premium Royal Gold are alternative `ThemeStyle` values in Settings.
+- Typography uses bundled Vazirmatn (with ExtraBold) and Inter (switchable by Persian/English locale in Lucky Glass) plus Amiri for Arabic Dhikr calligraphy.
+- The cold-start intro is a Compose overlay with fixed dark aurora, glass logo frame, `Powered by ARION` capsule, 2s gradient progress and 400ms fade/scale-out.

@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ir.amiraligrr.salavatcounter.AppContainer
 import ir.amiraligrr.salavatcounter.core.todayEpochDay
+import ir.amiraligrr.salavatcounter.data.arion.ArionTelemetry
 import ir.amiraligrr.salavatcounter.domain.model.Dhikr
 import ir.amiraligrr.salavatcounter.domain.model.StatisticsSnapshot
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -100,6 +101,15 @@ class DhikrLibraryViewModel(private val container: AppContainer) : ViewModel() {
     fun select(dhikrId: String) {
         viewModelScope.launch {
             container.dhikrRepository.selectDhikr(dhikrId)
+            val item = uiState.value.let { list -> (list.builtIn + list.custom).firstOrNull { it.dhikr.id == dhikrId } }
+            ArionTelemetry.event(
+                "dhikr_selected",
+                mapOf(
+                    "dhikr_id" to dhikrId,
+                    "is_custom" to (item?.dhikr?.isCustom ?: false),
+                    "target" to (item?.dhikr?.defaultTarget ?: 33),
+                ),
+            )
         }
     }
 
@@ -122,8 +132,13 @@ class DhikrLibraryViewModel(private val container: AppContainer) : ViewModel() {
                     target = target,
                 )
             }.onSuccess {
+                ArionTelemetry.event(
+                    "dhikr_created",
+                    mapOf("is_custom" to true, "target" to target, "has_english_name" to englishName.isNotBlank()),
+                )
                 _events.tryEmit(LibraryEvent.SAVED)
             }.onFailure {
+                ArionTelemetry.reportError(it, mapOf("operation" to "create_dhikr"))
                 _events.tryEmit(LibraryEvent.ERROR)
             }
         }
@@ -150,8 +165,13 @@ class DhikrLibraryViewModel(private val container: AppContainer) : ViewModel() {
                     target = target,
                 )
             }.onSuccess {
+                ArionTelemetry.event(
+                    "dhikr_updated",
+                    mapOf("is_custom" to true, "target" to target, "has_english_name" to englishName.isNotBlank()),
+                )
                 _events.tryEmit(LibraryEvent.SAVED)
             }.onFailure {
+                ArionTelemetry.reportError(it, mapOf("operation" to "update_dhikr"))
                 _events.tryEmit(LibraryEvent.ERROR)
             }
         }
@@ -160,8 +180,14 @@ class DhikrLibraryViewModel(private val container: AppContainer) : ViewModel() {
     fun deleteDhikr(id: String) {
         viewModelScope.launch {
             runCatching { container.dhikrRepository.archiveCustom(id) }
-                .onSuccess { _events.tryEmit(LibraryEvent.DELETED) }
-                .onFailure { _events.tryEmit(LibraryEvent.ERROR) }
+                .onSuccess {
+                    ArionTelemetry.event("dhikr_deleted", mapOf("is_custom" to true))
+                    _events.tryEmit(LibraryEvent.DELETED)
+                }
+                .onFailure {
+                    ArionTelemetry.reportError(it, mapOf("operation" to "delete_dhikr"))
+                    _events.tryEmit(LibraryEvent.ERROR)
+                }
         }
     }
 

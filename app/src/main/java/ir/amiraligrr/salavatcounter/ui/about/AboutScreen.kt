@@ -43,6 +43,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import ir.amiraligrr.salavatcounter.BuildConfig
 import ir.amiraligrr.salavatcounter.R
+import ir.amiraligrr.salavatcounter.ui.components.ArionBrandingFull
 import ir.amiraligrr.salavatcounter.ui.components.BrandMark
 import ir.amiraligrr.salavatcounter.ui.components.PageHeader
 import ir.amiraligrr.salavatcounter.ui.components.SalavatBackdrop
@@ -59,8 +60,6 @@ fun AboutScreen(
     onOpenPrivacy: () -> Unit,
     onOpenNotices: () -> Unit,
 ) {
-    val uriHandler = LocalUriHandler.current
-    val github = stringResource(R.string.github_url)
     val extras = LocalSalavatColors.current
 
     SalavatBackdrop {
@@ -95,6 +94,8 @@ fun AboutScreen(
                         text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     Text(
                         text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
@@ -110,62 +111,12 @@ fun AboutScreen(
                     )
                 }
             }
-            item { Spacer(Modifier.height(20.dp)) }
-            item {
-                val tagline = buildAnnotatedString {
-                    withLink(
-                        LinkAnnotation.Url(
-                            url = github,
-                            styles = TextLinkStyles(
-                                style = SpanStyle(
-                                    color = extras.goldMuted,
-                                    fontWeight = FontWeight.SemiBold,
-                                    textDecoration = TextDecoration.Underline,
-                                ),
-                            ),
-                        ),
-                    ) {
-                        append(stringResource(R.string.about_tagline_prefix))
-                        append("Amiraligrr")
-                        append(stringResource(R.string.about_tagline_suffix))
-                    }
-                }
-                SalavatCard(
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                    contentPadding = 18.dp,
-                    containerColor = extras.gold.copy(alpha = 0.09f),
-                ) {
-                    Text(
-                        text = tagline,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
             item { Spacer(Modifier.height(16.dp)) }
             item {
                 SalavatCard(
                     modifier = Modifier.padding(horizontal = 20.dp),
                     contentPadding = 0.dp,
                 ) {
-                    AboutRow(
-                        icon = Icons.Rounded.Person,
-                        title = stringResource(R.string.about_developer),
-                        subtitle = "Amiraligrr",
-                        onClick = { uriHandler.openUri(github) },
-                        trailingIcon = true,
-                    )
-                    SimpleRowDivider()
-                    AboutRow(
-                        icon = Icons.AutoMirrored.Rounded.OpenInNew,
-                        title = stringResource(R.string.about_github),
-                        subtitle = stringResource(R.string.about_website),
-                        onClick = { uriHandler.openUri(github) },
-                        trailingIcon = true,
-                    )
-                    SimpleRowDivider()
                     AboutRow(
                         icon = Icons.Rounded.Info,
                         title = stringResource(R.string.about_version),
@@ -188,26 +139,11 @@ fun AboutScreen(
                     )
                 }
             }
-            item { Spacer(Modifier.height(20.dp)) }
+            item { Spacer(Modifier.height(18.dp)) }
             item {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = stringResource(R.string.about_made_with),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.about_copyright),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                    )
-                }
+                ArionBrandingFull(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                )
             }
         }
     }
@@ -271,8 +207,6 @@ private fun AboutRow(
 
 @Composable
 fun LegalScreen(document: LegalDocument, onBack: () -> Unit) {
-    val uriHandler = LocalUriHandler.current
-    val github = stringResource(R.string.github_url)
     val title = stringResource(
         when (document) {
             LegalDocument.PRIVACY -> R.string.legal_privacy_title
@@ -312,46 +246,7 @@ fun LegalScreen(document: LegalDocument, onBack: () -> Unit) {
                     }
                 }
             }
-            item { Spacer(Modifier.height(12.dp)) }
-            item {
-                SalavatCard(
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                    contentPadding = 16.dp,
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { uriHandler.openUri(github) },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Person,
-                            contentDescription = null,
-                            tint = LocalSalavatColors.current.gold,
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.about_contact),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = stringResource(R.string.about_website),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = LocalSalavatColors.current.goldMuted,
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                            contentDescription = null,
-                            tint = LocalSalavatColors.current.gold,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                }
-            }
+
         }
     }
 }

@@ -84,6 +84,8 @@ import ir.amiraligrr.salavatcounter.core.localizedNumber
 import ir.amiraligrr.salavatcounter.core.LanguageOption
 import ir.amiraligrr.salavatcounter.core.ThemeMode
 import ir.amiraligrr.salavatcounter.core.ThemeStyle
+import ir.amiraligrr.salavatcounter.ui.arion.ArionAccountCard
+import ir.amiraligrr.salavatcounter.ui.components.ArionBrandingFull
 import ir.amiraligrr.salavatcounter.ui.components.ConfirmDialog
 import ir.amiraligrr.salavatcounter.ui.components.PageHeader
 import ir.amiraligrr.salavatcounter.ui.components.SalavatBackdrop
@@ -113,6 +115,11 @@ fun SettingsScreen(
     val now = System.currentTimeMillis()
     val hasRoyalAccess = state.settings.premium.isActiveAt(now) ||
         state.settings.royalPreviewUntil > now
+    val effectiveThemeStyle = if (state.settings.themeStyle == ThemeStyle.ROYAL_GOLD && !hasRoyalAccess) {
+        ThemeStyle.LUCKY_GLASS
+    } else {
+        state.settings.themeStyle
+    }
     var showTargetDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
     var pendingRestore by remember { mutableStateOf<Uri?>(null) }
@@ -208,6 +215,20 @@ fun SettingsScreen(
                     )
                 }
                 item { Spacer(Modifier.height(18.dp)) }
+                item { SettingsSectionLabel(stringResource(R.string.settings_arion)) }
+                item {
+                    ArionAccountCard(
+                        container = container,
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                }
+                item { Spacer(Modifier.height(10.dp)) }
+                item {
+                    ArionBrandingFull(
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                }
+                item { Spacer(Modifier.height(18.dp)) }
                 item {
                     SettingsSectionLabel(stringResource(R.string.settings_appearance))
                 }
@@ -247,16 +268,19 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Spacer(Modifier.height(8.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 FilterChip(
-                                    selected = state.settings.themeStyle == ThemeStyle.CLASSIC ||
-                                        !hasRoyalAccess,
+                                    selected = effectiveThemeStyle == ThemeStyle.LUCKY_GLASS,
+                                    onClick = { viewModel.setThemeStyle(ThemeStyle.LUCKY_GLASS) },
+                                    label = { Text(stringResource(R.string.settings_theme_lucky_glass)) },
+                                )
+                                FilterChip(
+                                    selected = effectiveThemeStyle == ThemeStyle.CLASSIC,
                                     onClick = { viewModel.setThemeStyle(ThemeStyle.CLASSIC) },
                                     label = { Text(stringResource(R.string.settings_theme_classic)) },
                                 )
                                 FilterChip(
-                                    selected = state.settings.themeStyle == ThemeStyle.ROYAL_GOLD &&
-                                        hasRoyalAccess,
+                                    selected = effectiveThemeStyle == ThemeStyle.ROYAL_GOLD && hasRoyalAccess,
                                     onClick = {
                                         if (hasRoyalAccess) {
                                             viewModel.setThemeStyle(ThemeStyle.ROYAL_GOLD)
@@ -276,6 +300,14 @@ fun SettingsScreen(
                                     } else {
                                         null
                                     },
+                                )
+                            }
+                            if (effectiveThemeStyle == ThemeStyle.LUCKY_GLASS) {
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = stringResource(R.string.settings_theme_lucky_glass_desc),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = LocalSalavatColors.current.goldMuted,
                                 )
                             }
                             Spacer(Modifier.height(12.dp))

@@ -195,12 +195,12 @@ class BackupRepository(
 
     private fun JSONObject.toSettings(): AppSettings = AppSettings(
         themeMode = runCatching { ir.amiraligrr.salavatcounter.core.ThemeMode.valueOf(optString("theme")) }
-            .getOrDefault(ir.amiraligrr.salavatcounter.core.ThemeMode.SYSTEM),
+            .getOrDefault(ir.amiraligrr.salavatcounter.core.ThemeMode.DARK),
         language = runCatching { ir.amiraligrr.salavatcounter.core.LanguageOption.valueOf(optString("language")) }
             .getOrDefault(ir.amiraligrr.salavatcounter.core.LanguageOption.SYSTEM),
         themeStyle = runCatching {
             ir.amiraligrr.salavatcounter.core.ThemeStyle.valueOf(optString("themeStyle"))
-        }.getOrDefault(ir.amiraligrr.salavatcounter.core.ThemeStyle.CLASSIC),
+        }.getOrDefault(ir.amiraligrr.salavatcounter.core.ThemeStyle.LUCKY_GLASS),
         soundEnabled = optBoolean("sound", false),
         hapticsEnabled = optBoolean("haptics", true),
         animationsEnabled = optBoolean("animations", true),

@@ -4,6 +4,7 @@ import android.content.Context
 import ir.amiraligrr.salavatcounter.data.ads.AdManager
 import ir.amiraligrr.salavatcounter.data.ads.TapsellBannerAdProvider
 import ir.amiraligrr.salavatcounter.data.ads.TapsellRewardedAdProvider
+import ir.amiraligrr.salavatcounter.data.arion.ArionAccountRepository
 import ir.amiraligrr.salavatcounter.data.billing.BillingProviderFactory
 import ir.amiraligrr.salavatcounter.data.local.AppDatabase
 import ir.amiraligrr.salavatcounter.data.preferences.UserPreferences
@@ -31,6 +32,7 @@ class AppContainer(context: Context) {
     val statisticsRepository = StatisticsRepository(database)
     val goalRepository = GoalRepository(database)
     val backupRepository = BackupRepository(database, preferences)
+    val accountRepository = ArionAccountRepository()
     val premiumRepository = PremiumRepository(
         billingProvider = BillingProviderFactory.create(appContext),
         entitlementStore = preferences,

@@ -8,7 +8,7 @@ Command:
 ./gradlew :app:testMyketDebugUnitTest
 ```
 
-Latest executed result — **2026-12-11**:
+Latest executed result — **2026-12-23**:
 
 | Suite | Tests | Result |
 |---|---:|---|
@@ -16,10 +16,10 @@ Latest executed result — **2026-12-11**:
 | `DatabaseCrudTest` | 3 | Passed |
 | `StatisticsSnapshotTest` | 6 | Passed |
 | `DateTimeUtilsTest` | 5 | Passed |
-| `LocalizationTest` | 5 | Passed |
+| `LocalizationTest` | 7 | Passed |
 | `PremiumRepositoryTest` | 12 | Passed |
 | `AdManagerTest` | 3 | Passed |
-| **Total** | **41** | **41 passed · 0 failures · 0 skipped** |
+| **Total** | **43** | **43 passed · 0 failures · 0 skipped** |
 
 Build verification:
 
@@ -28,7 +28,7 @@ Build verification:
 ./gradlew :app:assembleMyketRelease :app:assembleBazaarRelease
 ```
 
-All variants built successfully on 2026-12-11 with Android SDK 36 / AGP 8.13 / JDK 17. The Myket release was signed with a dedicated release keystore kept outside the repository, verified with apksigner and installed on Genymotion. The Bazaar release also builds and is signed with the same app release key, but its store billing product is not configured yet.
+All variants built successfully with Android SDK 36 / AGP 8.13 / JDK 17. Version 1.1.0 (versionCode 2) was released on 2026-12-23. The Myket release is signed with a dedicated release keystore kept outside the repository, verified with apksigner and installed on Genymotion. The Bazaar release also builds and is signed with the same app release key, but its store billing product is not configured yet.
 
 ## What the automated tests actually cover
 
@@ -88,9 +88,27 @@ All variants built successfully on 2026-12-11 with Android SDK 36 / AGP 8.13 / J
 - Unconfigured ad placeholders never show an ad or invoke a reward.
 - Premium users cannot receive a rewarded-ad prompt.
 
+### ARION integration (runtime)
+
+- SDK initialized once with public client key and base URL; dashboard shows Connected, SDK 1.0.0, app 1.1.0-debug with all five enabled modules verified (analytics, records, remote_config, branding, error_reports).
+- Automatic `app_open`, `session_start`, `session_end`, `app_close` delivered and verified via owner API.
+- Screen views (`onboarding`, `counter`, `statistics`, `history`, `library`, `goals`, `settings`, `premium`, `about`, `legal_privacy`, `legal_notices`) and feature events verified in the ARION event log.
+- Guest onboarding: `onboarding_guest_selected` → `onboarding_completed` → `screen_view` → `counter_increment`, with `account_mode = guest`.
+- Login with ARION: WebView OAuth 2.0 + PKCE flow completed, redirect returned to MainActivity, `arion_login_success`, `arion_profile_refreshed` and linked installation observed; profile avatar loading and sign-out UI verified.
+- `counter_session` and `premium_purchase` schemas published and validated; finishing a 6-count Salawat session produced record #49 in `counter_session` (`count=6`, `target=100`, `completed=false`, `mode=circle`, localized `dhikr_name=صلوات`, `duration_ms`).
+- Settings ARION panel link opened the portal (`https://arion.amiraligrr.ir/portal/`) in the browser; avatar rendered from the uploaded ARION profile image.
+- Offline behavior relies on SDK SQLite queue/retry; the app UI contains no blocking ARION calls.
+
 ## Manual/device checks performed
 
-On the Android 36 emulator (`Medium_Phone`, 1080×1920) the following were exercised:
+On **Genymotion Android 15** (1080×1920 override, Persian RTL) the following additional 1.1.0 checks were exercised before the release:
+- Lucky Glass dark/light rendering of intro, onboarding, counter, tasbih, statistics, history, library, goals, settings, premium, About and legal screens.
+- Fresh-install Persian default, onboarding language/theme choices, large ARION login button and prominent "Continue as guest" button.
+- Login with ARION in-app WebView: closed/cancelled case, successful sign-in, avatar/profile display, refresh and logout.
+- ARION dashboard connection/modules verification and live event/record inspection via owner API (owner credentials kept outside the repo).
+- Fixed title wrapping and bottom-navigation seam visually re-checked.
+
+Earlier 1.0.0 checks were performed on an Android 36 emulator (`Medium_Phone`, 1080×1920):
 
 - First-launch onboarding and skip to counter.
 - Counter tap increments, animated progress ring, undo, target dialog, reset confirmation and archived reset.

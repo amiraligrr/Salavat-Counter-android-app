@@ -59,7 +59,9 @@ import androidx.compose.ui.unit.dp
 import ir.amiraligrr.salavatcounter.R
 import ir.amiraligrr.salavatcounter.core.localizedNumber
 import ir.amiraligrr.salavatcounter.ui.theme.Amiri
+import ir.amiraligrr.salavatcounter.ui.theme.Inter
 import ir.amiraligrr.salavatcounter.ui.theme.Vazirmatn
+import ir.amiraligrr.salavatcounter.ui.theme.VazirmatnLucky
 import ir.amiraligrr.salavatcounter.ui.theme.LocalSalavatColors
 import ir.amiraligrr.salavatcounter.ui.theme.Spacing
 
@@ -111,8 +113,15 @@ fun PageHeader(
                 onClick = onBack,
                 modifier = Modifier
                     .size(44.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)),
+                    .then(
+                        if (LocalSalavatColors.current.isLuckyGlass) {
+                            Modifier.luckyGlass(CircleShape, shadowElevation = 8.dp)
+                        } else {
+                            Modifier
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f))
+                        },
+                    ),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -127,12 +136,14 @@ fun PageHeader(
                 text = title,
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.fillMaxWidth(),
             )
             if (subtitle != null) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
@@ -164,6 +175,7 @@ fun HomeHeader(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.fillMaxWidth(),
             )
             Text(
                 text = subtitle,
@@ -175,8 +187,15 @@ fun HomeHeader(
             onClick = onLibrary,
             modifier = Modifier
                 .size(44.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
+                .then(
+                    if (extras.isLuckyGlass) {
+                        Modifier.luckyGlass(CircleShape, shadowElevation = 8.dp)
+                    } else {
+                        Modifier
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.78f))
+                    },
+                ),
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.MenuBook,
@@ -185,21 +204,16 @@ fun HomeHeader(
             )
         }
         Spacer(Modifier.width(Spacing.xs))
-        Surface(
-            onClick = onPremium,
-            shape = CircleShape,
-            color = if (isPremium) {
-                extras.gold.copy(alpha = 0.18f)
-            } else {
-                MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
-            },
-            border = androidx.compose.foundation.BorderStroke(
-                1.dp,
-                if (isPremium) extras.gold.copy(alpha = 0.6f) else extras.cardBorder,
-            ),
-        ) {
+        if (extras.isLuckyGlass) {
             Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                modifier = Modifier
+                    .luckyGlass(
+                        shape = CircleShape,
+                        tint = if (isPremium) extras.gold.copy(alpha = 0.16f) else null,
+                        shadowElevation = 8.dp,
+                    )
+                    .clickable(onClick = onPremium)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -216,6 +230,39 @@ fun HomeHeader(
                     maxLines = 1,
                 )
             }
+        } else {
+            Surface(
+                onClick = onPremium,
+                shape = CircleShape,
+                color = if (isPremium) {
+                    extras.gold.copy(alpha = 0.18f)
+                } else {
+                    MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
+                },
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    if (isPremium) extras.gold.copy(alpha = 0.6f) else extras.cardBorder,
+                ),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.WorkspacePremium,
+                        contentDescription = null,
+                        tint = extras.gold,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.counter_premium),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = extras.goldMuted,
+                        maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }
@@ -223,20 +270,34 @@ fun HomeHeader(
 @Composable
 fun SalavatCard(
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+    containerColor: Color? = null,
     contentPadding: Dp = 20.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val extras = LocalSalavatColors.current
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = containerColor,
-        border = androidx.compose.foundation.BorderStroke(1.dp, extras.cardBorder),
-        tonalElevation = 0.dp,
-        shadowElevation = 1.dp,
-    ) {
-        Column(modifier = Modifier.padding(contentPadding), content = content)
+    if (extras.isLuckyGlass) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .luckyGlass(
+                    shape = MaterialTheme.shapes.large,
+                    tint = containerColor,
+                    shadowElevation = 18.dp,
+                )
+                .padding(contentPadding),
+            content = content,
+        )
+    } else {
+        Surface(
+            modifier = modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            color = containerColor ?: MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, extras.cardBorder),
+            tonalElevation = 0.dp,
+            shadowElevation = 1.dp,
+        ) {
+            Column(modifier = Modifier.padding(contentPadding), content = content)
+        }
     }
 }
 
@@ -256,6 +317,7 @@ fun SectionHeader(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.fillMaxWidth(),
             )
             if (subtitle != null) {
                 Text(
@@ -305,12 +367,7 @@ fun StatTile(
     icon: ImageVector? = null,
 ) {
     val extras = LocalSalavatColors.current
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, extras.cardBorder),
-    ) {
+    val content: @Composable () -> Unit = {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (icon != null) {
@@ -332,6 +389,25 @@ fun StatTile(
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
             )
+        }
+    }
+    if (extras.isLuckyGlass) {
+        Box(
+            modifier = modifier.luckyGlass(
+                shape = MaterialTheme.shapes.medium,
+                shadowElevation = 10.dp,
+            ),
+        ) {
+            content()
+        }
+    } else {
+        Surface(
+            modifier = modifier,
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, extras.cardBorder),
+        ) {
+            content()
         }
     }
 }
@@ -401,6 +477,7 @@ fun EmptyState(
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(Spacing.xs))
         Text(
@@ -441,7 +518,7 @@ fun ConfirmDialog(
                 tint = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
             )
         },
-        title = { Text(title, style = MaterialTheme.typography.titleLarge) },
+        title = { Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.fillMaxWidth()) },
         text = { Text(body, style = MaterialTheme.typography.bodyMedium) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
@@ -487,12 +564,20 @@ fun LargeNumberText(
     fontFamily: FontFamily = Vazirmatn,
 ) {
     val context = LocalContext.current
+    val extras = LocalSalavatColors.current
+    val isPersian = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "fa"
+    val resolvedFamily = when {
+        !extras.isLuckyGlass -> fontFamily
+        isPersian -> if (fontFamily == Amiri) Amiri else VazirmatnLucky
+        else -> Inter
+    }
     val localized = context.localizedNumberValue(value)
     val style = MaterialTheme.typography.displayLarge.copy(
-        fontFamily = fontFamily,
+        fontFamily = resolvedFamily,
         fontSize = fontSize,
         letterSpacing = 0.sp,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = if (extras.isLuckyGlass) FontWeight.ExtraBold else FontWeight.SemiBold,
+        fontFeatureSettings = "tnum",
     )
     val description = stringResource(R.string.counter_announcement, localized)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {

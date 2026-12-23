@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ir.amiraligrr.salavatcounter.AppContainer
+import ir.amiraligrr.salavatcounter.data.arion.ArionTelemetry
 import ir.amiraligrr.salavatcounter.domain.model.Session
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -79,16 +80,28 @@ class HistoryViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setFilter(dhikrId: String?) {
         selectedFilter.value = dhikrId
+        ArionTelemetry.event(
+            "history_filter_changed",
+            mapOf("filter" to if (dhikrId == null) "all" else "dhikr"),
+        )
     }
 
     fun toggleSort() {
         sortNewest.value = !sortNewest.value
+        ArionTelemetry.event(
+            "history_sort_changed",
+            mapOf("sort" to if (sortNewest.value) "newest" else "oldest"),
+        )
     }
 
     fun deleteSession(sessionId: Long) {
         viewModelScope.launch {
-            container.statisticsRepository.deleteSession(sessionId)
-            _events.tryEmit(Unit)
+            runCatching { container.statisticsRepository.deleteSession(sessionId) }
+                .onSuccess {
+                    ArionTelemetry.event("history_session_deleted")
+                    _events.tryEmit(Unit)
+                }
+                .onFailure { ArionTelemetry.reportError(it, mapOf("operation" to "delete_session")) }
         }
     }
 
